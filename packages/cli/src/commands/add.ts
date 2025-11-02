@@ -8,7 +8,9 @@ import { existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import pc from 'picocolors';
 import ora from 'ora';
+import prompts from 'prompts';
 import { installDependencies } from '../utils/package-manager';
+import { updateComponentVersion, getComponentVersion } from '../utils/tracking';
 
 interface CliConfig {
   framework: string;
@@ -55,7 +57,7 @@ interface Registry {
 
 export async function addCommand(
   components: string[],
-  options: { all?: boolean; overwrite?: boolean; skipInstall?: boolean }
+  options: { all?: boolean; overwrite?: boolean; skipInstall?: boolean; force?: boolean }
 ) {
   console.log(pc.bold(pc.cyan('📦 Adding components...')));
   console.log();
@@ -105,7 +107,10 @@ export async function addCommand(
       }
 
       try {
-        const wasAdded = await addComponent(component, config, options.overwrite);
+        const wasAdded = await addComponent(component, config, {
+          overwrite: options.overwrite,
+          force: options.force,
+        });
         if (wasAdded) {
           results.added.push(componentName);
         } else {
@@ -224,25 +229,58 @@ async function loadRegistry(): Promise<Registry | null> {
 async function addComponent(
   component: RegistryComponent,
   config: CliConfig,
-  overwrite?: boolean
+  options: { overwrite?: boolean; force?: boolean }
 ): Promise<boolean> {
   const targetDir = resolve(process.cwd(), config.componentsDir);
-
-  // Create component directory structure
   const componentDir = join(targetDir, 'ui', component.name);
+  const registryVersion = '0.8.0'; // TODO: Get from registry
 
   // Check if component already exists
-  if (existsSync(componentDir) && !overwrite) {
-    return false;
+  if (existsSync(componentDir)) {
+    const installedVersion = await getComponentVersion(component.name);
+
+    if (installedVersion === registryVersion && !options.force) {
+      // Same version, skip
+      return false;
+    }
+
+    if (installedVersion && installedVersion !== registryVersion && !options.overwrite && !options.force) {
+      // Different version, prompt for update
+      console.log();
+      console.log(pc.yellow(`⚠ Component "${component.name}" already exists`));
+      console.log(pc.dim(`  Installed: v${installedVersion}`));
+      console.log(pc.dim(`  Registry:  v${registryVersion}`));
+      console.log();
+
+      const { confirm } = await prompts({
+        type: 'confirm',
+        name: 'confirm',
+        message: `Update "${component.name}" from v${installedVersion} to v${registryVersion}?`,
+        initial: false,
+      });
+
+      if (!confirm) {
+        return false;
+      }
+    } else if (!options.overwrite && !options.force) {
+      // Exists but no tracking, skip
+      return false;
+    }
   }
 
   // Create directory
   await mkdir(componentDir, { recursive: true });
 
   // Copy component files
+  const copiedFiles: string[] = [];
   for (const file of component.files) {
     await copyComponentFile(file, componentDir, config.framework);
+    const filename = file.path.split('/').pop() || '';
+    copiedFiles.push(join(componentDir, filename));
   }
+
+  // Update tracking
+  await updateComponentVersion(component.name, registryVersion, copiedFiles);
 
   return true;
 }

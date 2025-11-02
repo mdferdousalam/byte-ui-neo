@@ -11,6 +11,7 @@ import { addCommand } from './commands/add';
 import { themeCommand } from './commands/theme';
 import { listCommand } from './commands/list';
 import { doctorCommand } from './commands/doctor';
+import { diffCommand } from './commands/diff';
 
 const packageJson = require('../package.json');
 
@@ -31,7 +32,8 @@ program
   .command('add [components...]')
   .description('Add components to your project')
   .option('--all', 'Add all components')
-  .option('--overwrite', 'Overwrite existing components')
+  .option('--overwrite', 'Overwrite existing components without confirmation')
+  .option('--force', 'Force update even if version is the same')
   .option('--skip-install', 'Skip automatic dependency installation')
   .action(addCommand);
 
@@ -50,6 +52,12 @@ program
   .option('--category <category>', 'Filter by category (foundation, overlay, feedback, navigation, etc.)')
   .option('-v, --verbose', 'Show detailed information')
   .action(listCommand);
+
+// hikma diff
+program
+  .command('diff <component>')
+  .description('Show differences between installed and registry versions')
+  .action(diffCommand);
 
 // hikma doctor
 program
