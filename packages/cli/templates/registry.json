@@ -1,140 +1,614 @@
 {
   "$schema": "https://hikmaui.dev/schema/registry.json",
-  "version": "0.2.0",
+  "version": "0.8.0",
   "lastUpdated": "2025-11-03T00:00:00.000Z",
   "components": [
     {
       "name": "button",
-      "description": "Displays a button with multiple variants, sizes, and states",
+      "description": "Displays a button with multiple variants, sizes, and states. Framework-agnostic core with React adapter.",
       "category": "foundation",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/button.tsx",
-          "template": "components/button/button.tsx",
+          "path": "components/ui/button/Button.ts",
+          "type": "ts",
+          "isMain": true,
+          "description": "Framework-agnostic Button core"
+        },
+        {
+          "path": "components/ui/button/Button.tsx",
           "type": "tsx",
-          "isMain": true
+          "description": "React adapter for Button"
+        },
+        {
+          "path": "components/ui/button/index.ts",
+          "type": "ts",
+          "description": "Button exports"
         }
       ],
-      "tags": ["button", "interactive", "form"],
-      "complexity": 1
+      "tags": ["button", "interactive", "form", "foundation"],
+      "complexity": 2,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
     },
     {
       "name": "input",
-      "description": "Text input field with validation states and icon support",
+      "description": "Text input field with validation states, icon support, and keyboard accessibility",
       "category": "foundation",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/input.tsx",
-          "template": "components/input/input.tsx",
-          "type": "tsx",
+          "path": "components/ui/input/Input.ts",
+          "type": "ts",
           "isMain": true
+        },
+        {
+          "path": "components/ui/input/Input.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/input/index.ts",
+          "type": "ts"
         }
       ],
-      "tags": ["input", "form", "text"],
-      "complexity": 1
+      "tags": ["input", "form", "text", "foundation"],
+      "complexity": 2,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
     },
     {
       "name": "card",
-      "description": "Container component with multiple visual variants",
+      "description": "Container component with 5 visual variants (default, elevated, glass, interactive, bordered)",
       "category": "layout",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/card.tsx",
-          "template": "components/card/card.tsx",
-          "type": "tsx",
+          "path": "components/ui/card/Card.ts",
+          "type": "ts",
           "isMain": true
+        },
+        {
+          "path": "components/ui/card/Card.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/card/index.ts",
+          "type": "ts"
         }
       ],
-      "tags": ["card", "container", "layout"],
-      "complexity": 1
+      "tags": ["card", "container", "layout", "foundation"],
+      "complexity": 1,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
     },
     {
-      "name": "select",
-      "description": "Custom dropdown select with search functionality",
+      "name": "badge",
+      "description": "Small label component for status, counts, and tags",
       "category": "foundation",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/select.tsx",
-          "template": "components/select/select.tsx",
-          "type": "tsx",
+          "path": "components/ui/badge/Badge.ts",
+          "type": "ts",
           "isMain": true
+        },
+        {
+          "path": "components/ui/badge/Badge.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/badge/index.ts",
+          "type": "ts"
         }
       ],
-      "tags": ["select", "dropdown", "form", "search"],
-      "complexity": 3
+      "tags": ["badge", "label", "status", "foundation"],
+      "complexity": 1,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
     },
     {
       "name": "checkbox",
-      "description": "Checkbox with indeterminate state support",
+      "description": "Checkbox with indeterminate state support and keyboard accessibility",
       "category": "foundation",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/checkbox.tsx",
-          "template": "components/checkbox/checkbox.tsx",
-          "type": "tsx",
+          "path": "components/ui/checkbox/Checkbox.ts",
+          "type": "ts",
           "isMain": true
+        },
+        {
+          "path": "components/ui/checkbox/Checkbox.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/checkbox/index.ts",
+          "type": "ts"
         }
       ],
-      "tags": ["checkbox", "form", "input"],
-      "complexity": 2
+      "tags": ["checkbox", "form", "input", "foundation"],
+      "complexity": 2,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
     },
     {
       "name": "radio",
-      "description": "Radio button with group support",
+      "description": "Radio button with group management and arrow key navigation",
       "category": "foundation",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/radio.tsx",
-          "template": "components/radio/radio.tsx",
-          "type": "tsx",
+          "path": "components/ui/radio/Radio.ts",
+          "type": "ts",
           "isMain": true
+        },
+        {
+          "path": "components/ui/radio/Radio.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/radio/index.ts",
+          "type": "ts"
         }
       ],
-      "tags": ["radio", "form", "input"],
-      "complexity": 2
+      "tags": ["radio", "form", "input", "foundation"],
+      "complexity": 3,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
     },
     {
       "name": "switch",
-      "description": "Toggle switch with labels and descriptions",
+      "description": "Toggle switch with smooth animations and labels",
       "category": "foundation",
       "type": "component",
-      "dependencies": ["class-variance-authority", "clsx", "tailwind-merge"],
-      "devDependencies": [],
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/switch.tsx",
-          "template": "components/switch/switch.tsx",
-          "type": "tsx",
+          "path": "components/ui/switch/Switch.ts",
+          "type": "ts",
           "isMain": true
+        },
+        {
+          "path": "components/ui/switch/Switch.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/switch/index.ts",
+          "type": "ts"
         }
       ],
-      "tags": ["switch", "toggle", "form"],
-      "complexity": 2
+      "tags": ["switch", "toggle", "form", "foundation"],
+      "complexity": 2,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "select",
+      "description": "Custom dropdown select with search, keyboard navigation, and multi-select support",
+      "category": "foundation",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/select/Select.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/select/Select.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/select/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["select", "dropdown", "form", "search", "foundation"],
+      "complexity": 4,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "modal",
+      "description": "Modal dialog with portal rendering, focus trap, and 5 size variants",
+      "category": "overlay",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/modal/Modal.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/modal/Modal.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/modal/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["modal", "dialog", "overlay", "advanced"],
+      "complexity": 5,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "alert",
+      "description": "Inline alert component with 4 types (info, success, warning, error) and actions",
+      "category": "feedback",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/alert/Alert.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/alert/Alert.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/alert/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["alert", "notification", "feedback", "advanced"],
+      "complexity": 3,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "toast",
+      "description": "Global toast notification system with queue management and promise API",
+      "category": "feedback",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/toast/Toast.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/toast/Toast.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/toast/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["toast", "notification", "feedback", "global", "advanced"],
+      "complexity": 5,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
+    },
+    {
+      "name": "avatar",
+      "description": "Avatar with image fallback to initials, 6 sizes, and status indicators",
+      "category": "data-display",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/avatar/Avatar.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/avatar/Avatar.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/avatar/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["avatar", "image", "user", "data-display", "advanced"],
+      "complexity": 3,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
+    },
+    {
+      "name": "tooltip",
+      "description": "Tooltip with 12 positions, collision detection, and customizable delays",
+      "category": "overlay",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/tooltip/Tooltip.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/tooltip/Tooltip.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/tooltip/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["tooltip", "popover", "overlay", "advanced"],
+      "complexity": 4,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "dropdown-menu",
+      "description": "Dropdown menu with nested submenus, keyboard navigation, and checkable items",
+      "category": "navigation",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/dropdown-menu/DropdownMenu.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/dropdown-menu/DropdownMenu.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/dropdown-menu/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["dropdown", "menu", "navigation", "advanced"],
+      "complexity": 5,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "tabs",
+      "description": "Tabs with animated sliding indicator, horizontal/vertical orientation, and keyboard navigation",
+      "category": "navigation",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/tabs/Tabs.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/tabs/Tabs.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/tabs/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["tabs", "navigation", "panel"],
+      "complexity": 4,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "accordion",
+      "description": "Accordion with smooth height animations and single/multiple expand modes",
+      "category": "navigation",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/accordion/Accordion.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/accordion/Accordion.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/accordion/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["accordion", "collapse", "navigation"],
+      "complexity": 4,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "breadcrumb",
+      "description": "Breadcrumb navigation with truncation, custom separators, and home icon",
+      "category": "navigation",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/breadcrumb/Breadcrumb.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/breadcrumb/Breadcrumb.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/breadcrumb/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["breadcrumb", "navigation", "trail"],
+      "complexity": 2,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
+    },
+    {
+      "name": "pagination",
+      "description": "Pagination with smart ellipsis, page size selector, and first/last navigation",
+      "category": "navigation",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/pagination/Pagination.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/pagination/Pagination.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/pagination/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["pagination", "navigation", "pages"],
+      "complexity": 4,
+      "wcagCompliant": true,
+      "keyboardAccessible": true
+    },
+    {
+      "name": "progress",
+      "description": "Progress indicator with linear and circular variants, determinate and indeterminate modes",
+      "category": "feedback",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/progress/Progress.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/progress/Progress.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/progress/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["progress", "loading", "feedback"],
+      "complexity": 3,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
+    },
+    {
+      "name": "skeleton",
+      "description": "Skeleton loader with pulse and shimmer animations, multiple shape variants",
+      "category": "feedback",
+      "type": "component",
+      "dependencies": ["@hikmaui/core"],
+      "devDependencies": ["@types/react", "@types/react-dom"],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "components/ui/skeleton/Skeleton.ts",
+          "type": "ts",
+          "isMain": true
+        },
+        {
+          "path": "components/ui/skeleton/Skeleton.tsx",
+          "type": "tsx"
+        },
+        {
+          "path": "components/ui/skeleton/index.ts",
+          "type": "ts"
+        }
+      ],
+      "tags": ["skeleton", "loading", "placeholder", "feedback"],
+      "complexity": 2,
+      "wcagCompliant": true,
+      "keyboardAccessible": false
     }
-  ]
+  ],
+  "categories": [
+    {
+      "name": "foundation",
+      "displayName": "Foundation",
+      "description": "Essential UI components for forms and basic interactions",
+      "componentCount": 8
+    },
+    {
+      "name": "layout",
+      "displayName": "Layout",
+      "description": "Components for structuring and organizing content",
+      "componentCount": 1
+    },
+    {
+      "name": "overlay",
+      "displayName": "Overlay",
+      "description": "Components that render on top of other content",
+      "componentCount": 2
+    },
+    {
+      "name": "feedback",
+      "displayName": "Feedback",
+      "description": "Components for user feedback and status communication",
+      "componentCount": 4
+    },
+    {
+      "name": "navigation",
+      "displayName": "Navigation",
+      "description": "Components for navigation and content organization",
+      "componentCount": 5
+    },
+    {
+      "name": "data-display",
+      "displayName": "Data Display",
+      "description": "Components for displaying data and media",
+      "componentCount": 1
+    }
+  ],
+  "stats": {
+    "totalComponents": 20,
+    "wcagCompliantCount": 20,
+    "keyboardAccessibleCount": 15,
+    "averageComplexity": 3.15
+  }
 }
