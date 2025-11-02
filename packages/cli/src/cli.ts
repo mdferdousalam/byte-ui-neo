@@ -9,6 +9,8 @@ import { program } from 'commander';
 import { initCommand } from './commands/init';
 import { addCommand } from './commands/add';
 import { themeCommand } from './commands/theme';
+import { listCommand } from './commands/list';
+import { doctorCommand } from './commands/doctor';
 
 const packageJson = require('../package.json');
 
@@ -40,14 +42,19 @@ program
   .option('--name <name>', 'Theme name')
   .action(themeCommand);
 
+// hikma list
+program
+  .command('list')
+  .description('List available components')
+  .option('--category <category>', 'Filter by category (foundation, overlay, feedback, navigation, etc.)')
+  .option('-v, --verbose', 'Show detailed information')
+  .action(listCommand);
+
 // hikma doctor
 program
   .command('doctor')
-  .description('Check HikmaUI configuration')
-  .action(async () => {
-    console.log('🔍 Running HikmaUI diagnostics...');
-    // TODO: Implement doctor command
-  });
+  .description('Check project setup and validate configuration')
+  .action(doctorCommand);
 
 // Parse arguments
 program.parse();

@@ -3,10 +3,54 @@
  * Add components to project
  */
 
-import { readFile, writeFile } from 'fs/promises';
-import { resolve } from 'path';
+import { readFile, writeFile, mkdir, copyFile } from 'fs/promises';
+import { existsSync } from 'fs';
+import { resolve, dirname, join } from 'path';
 import pc from 'picocolors';
 import ora from 'ora';
+
+interface CliConfig {
+  framework: string;
+  styling: string;
+  features: string[];
+  componentsDir: string;
+}
+
+interface ComponentFile {
+  path: string;
+  type: string;
+  isMain?: boolean;
+  description?: string;
+}
+
+interface RegistryComponent {
+  name: string;
+  description: string;
+  category: string;
+  dependencies: string[];
+  files: ComponentFile[];
+  tags?: string[];
+  complexity?: number;
+  wcagCompliant?: boolean;
+  keyboardAccessible?: boolean;
+}
+
+interface Registry {
+  version: string;
+  components: RegistryComponent[];
+  categories: Array<{
+    name: string;
+    displayName: string;
+    description: string;
+    componentCount: number;
+  }>;
+  stats: {
+    totalComponents: number;
+    wcagCompliantCount: number;
+    keyboardAccessibleCount: number;
+    averageComplexity: number;
+  };
+}
 
 export async function addCommand(
   components: string[],
@@ -22,9 +66,16 @@ export async function addCommand(
     return;
   }
 
+  // Load registry
+  const registry = await loadRegistry();
+  if (!registry) {
+    console.log(pc.red('✗ Failed to load component registry.'));
+    return;
+  }
+
   // Get components to add
   const componentsToAdd = options.all
-    ? getAllComponents()
+    ? registry.components.map(c => c.name)
     : components;
 
   if (componentsToAdd.length === 0) {
@@ -37,17 +88,78 @@ export async function addCommand(
   const spinner = ora('Installing components...').start();
 
   try {
-    for (const component of componentsToAdd) {
-      await addComponent(component, config, options.overwrite);
+    const results = {
+      added: [] as string[],
+      skipped: [] as string[],
+      failed: [] as string[],
+    };
+
+    for (const componentName of componentsToAdd) {
+      const component = registry.components.find(c => c.name === componentName);
+
+      if (!component) {
+        results.failed.push(componentName);
+        spinner.text = pc.yellow(`Component "${componentName}" not found in registry`);
+        continue;
+      }
+
+      try {
+        const wasAdded = await addComponent(component, config, options.overwrite);
+        if (wasAdded) {
+          results.added.push(componentName);
+        } else {
+          results.skipped.push(componentName);
+        }
+      } catch (error) {
+        results.failed.push(componentName);
+        console.error(pc.red(`Failed to add ${componentName}: ${error}`));
+      }
     }
 
-    spinner.succeed(`Added ${componentsToAdd.length} component(s)!`);
+    spinner.stop();
     console.log();
-    console.log(pc.green('✓ Components added successfully!'));
-    console.log();
-    console.log(pc.bold('Components added:'));
-    componentsToAdd.forEach(c => console.log(pc.dim(`  - ${c}`)));
-    console.log();
+
+    // Display results
+    if (results.added.length > 0) {
+      console.log(pc.green(`✓ Added ${results.added.length} component(s):`));
+      results.added.forEach(name => {
+        const comp = registry.components.find(c => c.name === name);
+        const complexity = '●'.repeat(comp?.complexity || 0) + '○'.repeat(5 - (comp?.complexity || 0));
+        console.log(pc.dim(`  - ${name} ${pc.gray(`[${complexity}]`)} ${comp?.wcagCompliant ? '♿' : ''}`));
+      });
+      console.log();
+    }
+
+    if (results.skipped.length > 0) {
+      console.log(pc.yellow(`⊘ Skipped ${results.skipped.length} component(s) (already exists):`));
+      results.skipped.forEach(name => console.log(pc.dim(`  - ${name}`)));
+      console.log(pc.dim('  Use --overwrite to replace existing components'));
+      console.log();
+    }
+
+    if (results.failed.length > 0) {
+      console.log(pc.red(`✗ Failed to add ${results.failed.length} component(s):`));
+      results.failed.forEach(name => console.log(pc.dim(`  - ${name}`)));
+      console.log();
+    }
+
+    // Show next steps
+    if (results.added.length > 0) {
+      const allDeps = new Set<string>();
+      results.added.forEach(name => {
+        const comp = registry.components.find(c => c.name === name);
+        comp?.dependencies.forEach(dep => allDeps.add(dep));
+      });
+
+      console.log(pc.bold('Next steps:'));
+      if (allDeps.size > 0) {
+        console.log(pc.dim(`  1. Install dependencies: pnpm add ${Array.from(allDeps).join(' ')}`));
+        console.log(pc.dim('  2. Import and use your components!'));
+      } else {
+        console.log(pc.dim('  Import and use your components!'));
+      }
+      console.log();
+    }
   } catch (error) {
     spinner.fail('Failed to add components');
     console.error(pc.red(error instanceof Error ? error.message : 'Unknown error'));
@@ -55,7 +167,7 @@ export async function addCommand(
   }
 }
 
-async function loadCliConfig() {
+async function loadCliConfig(): Promise<CliConfig | null> {
   try {
     const configPath = resolve(process.cwd(), 'hikma.json');
     const content = await readFile(configPath, 'utf-8');
@@ -65,60 +177,70 @@ async function loadCliConfig() {
   }
 }
 
-function getAllComponents(): string[] {
-  return [
-    'button',
-    'card',
-    'modal',
-    'alert',
-    'badge',
-    'avatar',
-    'tooltip',
-    'dropdown',
-    'tabs',
-    'accordion',
-    'breadcrumb',
-    'pagination',
-    'input',
-    'select',
-    'checkbox',
-  ];
+async function loadRegistry(): Promise<Registry | null> {
+  try {
+    // Try to load from installed package first
+    const packagePath = resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/registry.json');
+
+    // Fallback to CLI package directory for development
+    const cliPath = resolve(__dirname, '../../templates/registry.json');
+
+    const registryPath = existsSync(packagePath) ? packagePath : cliPath;
+    const content = await readFile(registryPath, 'utf-8');
+    return JSON.parse(content);
+  } catch (error) {
+    console.error('Failed to load registry:', error);
+    return null;
+  }
 }
 
 async function addComponent(
-  name: string,
-  config: any,
+  component: RegistryComponent,
+  config: CliConfig,
   overwrite?: boolean
-) {
-  // TODO: Fetch component from registry or local templates
-  // For now, just a placeholder
-  console.log(pc.dim(`  Adding ${name}...`));
+): Promise<boolean> {
+  const targetDir = resolve(process.cwd(), config.componentsDir);
 
-  // Component template would go here
-  const componentCode = generateComponentTemplate(name, config.framework);
+  // Create component directory structure
+  const componentDir = join(targetDir, 'ui', component.name);
 
-  const componentPath = resolve(
-    process.cwd(),
-    config.componentsDir,
-    `${name}.tsx`
-  );
+  // Check if component already exists
+  if (existsSync(componentDir) && !overwrite) {
+    return false;
+  }
 
-  await writeFile(componentPath, componentCode, 'utf-8');
+  // Create directory
+  await mkdir(componentDir, { recursive: true });
+
+  // Copy component files
+  for (const file of component.files) {
+    await copyComponentFile(file, componentDir, config.framework);
+  }
+
+  return true;
 }
 
-function generateComponentTemplate(name: string, framework: string): string {
-  // Simplified template - will be expanded with actual components
-  return `/**
- * ${name.charAt(0).toUpperCase() + name.slice(1)} Component
- * Generated by HikmaUI CLI
- */
+async function copyComponentFile(
+  file: ComponentFile,
+  targetDir: string,
+  framework: string
+): Promise<void> {
+  // Determine source path (from components package)
+  const componentsSourceDir = resolve(__dirname, '../../../components/src');
+  const sourcePath = join(componentsSourceDir, file.path);
 
-export function ${name.charAt(0).toUpperCase() + name.slice(1)}() {
-  return (
-    <div className="hikma-${name}">
-      {/* Component implementation */}
-    </div>
-  );
-}
-`;
+  // Determine target filename
+  const filename = file.path.split('/').pop() || '';
+  const targetPath = join(targetDir, filename);
+
+  // Check if source file exists
+  if (!existsSync(sourcePath)) {
+    throw new Error(`Source file not found: ${sourcePath}`);
+  }
+
+  // Copy file
+  await copyFile(sourcePath, targetPath);
+
+  // If it's not React and framework is different, could transform here
+  // For now, we just copy as-is since we have framework-agnostic core
 }

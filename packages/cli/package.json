@@ -1,7 +1,7 @@
 {
   "name": "@hikmaui/cli",
-  "version": "0.2.0",
-  "description": "CLI tool for HikmaUI - init, add components, and more",
+  "version": "0.3.0",
+  "description": "CLI tool for HikmaUI - init, add, list, doctor commands with component registry system",
   "main": "dist/index.js",
   "bin": {
     "hikma": "./dist/cli.js"
