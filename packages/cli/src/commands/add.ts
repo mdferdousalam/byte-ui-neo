@@ -8,6 +8,7 @@ import { existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 import pc from 'picocolors';
 import ora from 'ora';
+import { installDependencies } from '../utils/package-manager';
 
 interface CliConfig {
   framework: string;
@@ -54,7 +55,7 @@ interface Registry {
 
 export async function addCommand(
   components: string[],
-  options: { all?: boolean; overwrite?: boolean }
+  options: { all?: boolean; overwrite?: boolean; skipInstall?: boolean }
 ) {
   console.log(pc.bold(pc.cyan('📦 Adding components...')));
   console.log();
@@ -143,7 +144,7 @@ export async function addCommand(
       console.log();
     }
 
-    // Show next steps
+    // Auto-install dependencies
     if (results.added.length > 0) {
       const allDeps = new Set<string>();
       results.added.forEach(name => {
@@ -151,14 +152,40 @@ export async function addCommand(
         comp?.dependencies.forEach(dep => allDeps.add(dep));
       });
 
-      console.log(pc.bold('Next steps:'));
-      if (allDeps.size > 0) {
+      if (allDeps.size > 0 && !options.skipInstall) {
+        console.log();
+        const installed = await installDependencies(Array.from(allDeps), {
+          skipInstall: options.skipInstall,
+        });
+
+        if (!installed) {
+          // Installation failed, show manual steps
+          console.log(pc.bold('Next steps:'));
+          console.log(pc.dim('  Import and use your components!'));
+          console.log();
+        } else {
+          // Success! Components ready to use
+          console.log();
+          console.log(pc.green('✨ Components ready to use!'));
+          console.log(pc.dim('  Import them in your project:'));
+          results.added.forEach(name => {
+            const comp = registry.components.find(c => c.name === name);
+            const componentName = name.charAt(0).toUpperCase() + name.slice(1);
+            console.log(pc.dim(`  import { ${componentName} } from '@/components/ui/${name}';`));
+          });
+          console.log();
+        }
+      } else if (options.skipInstall && allDeps.size > 0) {
+        console.log();
+        console.log(pc.bold('Next steps:'));
         console.log(pc.dim(`  1. Install dependencies: pnpm add ${Array.from(allDeps).join(' ')}`));
         console.log(pc.dim('  2. Import and use your components!'));
+        console.log();
       } else {
-        console.log(pc.dim('  Import and use your components!'));
+        console.log();
+        console.log(pc.green('✨ Components ready to use!'));
+        console.log();
       }
-      console.log();
     }
   } catch (error) {
     spinner.fail('Failed to add components');
@@ -225,8 +252,25 @@ async function copyComponentFile(
   targetDir: string,
   framework: string
 ): Promise<void> {
-  // Determine source path (from components package)
-  const componentsSourceDir = resolve(__dirname, '../../../components/src');
+  // Determine source path (from bundled templates)
+  // This works both in development and when published to npm
+  const templatesDir = resolve(__dirname, '../../templates/components');
+
+  // Fallback locations for different installation scenarios
+  const possibleDirs = [
+    templatesDir, // Normal: dist/commands/add.js → ../../templates/components
+    resolve(__dirname, '../../../templates/components'), // Alt structure
+    resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/components'), // Installed globally
+  ];
+
+  let componentsSourceDir = templatesDir;
+  for (const dir of possibleDirs) {
+    if (existsSync(dir)) {
+      componentsSourceDir = dir;
+      break;
+    }
+  }
+
   const sourcePath = join(componentsSourceDir, file.path);
 
   // Determine target filename
@@ -235,7 +279,7 @@ async function copyComponentFile(
 
   // Check if source file exists
   if (!existsSync(sourcePath)) {
-    throw new Error(`Source file not found: ${sourcePath}`);
+    throw new Error(`Source file not found: ${sourcePath}\nSearched in: ${componentsSourceDir}`);
   }
 
   // Copy file

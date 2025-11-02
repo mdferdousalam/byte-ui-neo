@@ -32,6 +32,7 @@ program
   .description('Add components to your project')
   .option('--all', 'Add all components')
   .option('--overwrite', 'Overwrite existing components')
+  .option('--skip-install', 'Skip automatic dependency installation')
   .action(addCommand);
 
 // hikma theme

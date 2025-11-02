@@ -13,18 +13,18 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/button/Button.ts",
+          "path": "components/Button/Button.ts",
           "type": "ts",
           "isMain": true,
           "description": "Framework-agnostic Button core"
         },
         {
-          "path": "components/ui/button/Button.tsx",
+          "path": "components/Button/Button.tsx",
           "type": "tsx",
           "description": "React adapter for Button"
         },
         {
-          "path": "components/ui/button/index.ts",
+          "path": "components/Button/index.ts",
           "type": "ts",
           "description": "Button exports"
         }
@@ -44,16 +44,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/input/Input.ts",
+          "path": "components/Input/Input.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/input/Input.tsx",
+          "path": "components/Input/Input.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/input/index.ts",
+          "path": "components/Input/index.ts",
           "type": "ts"
         }
       ],
@@ -72,16 +72,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/card/Card.ts",
+          "path": "components/Card/Card.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/card/Card.tsx",
+          "path": "components/Card/Card.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/card/index.ts",
+          "path": "components/Card/index.ts",
           "type": "ts"
         }
       ],
@@ -100,16 +100,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/badge/Badge.ts",
+          "path": "components/Badge/Badge.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/badge/Badge.tsx",
+          "path": "components/Badge/Badge.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/badge/index.ts",
+          "path": "components/Badge/index.ts",
           "type": "ts"
         }
       ],
@@ -128,16 +128,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/checkbox/Checkbox.ts",
+          "path": "components/Checkbox/Checkbox.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/checkbox/Checkbox.tsx",
+          "path": "components/Checkbox/Checkbox.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/checkbox/index.ts",
+          "path": "components/Checkbox/index.ts",
           "type": "ts"
         }
       ],
@@ -156,16 +156,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/radio/Radio.ts",
+          "path": "components/Radio/Radio.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/radio/Radio.tsx",
+          "path": "components/Radio/Radio.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/radio/index.ts",
+          "path": "components/Radio/index.ts",
           "type": "ts"
         }
       ],
@@ -184,16 +184,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/switch/Switch.ts",
+          "path": "components/Switch/Switch.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/switch/Switch.tsx",
+          "path": "components/Switch/Switch.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/switch/index.ts",
+          "path": "components/Switch/index.ts",
           "type": "ts"
         }
       ],
@@ -212,16 +212,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/select/Select.ts",
+          "path": "components/Select/Select.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/select/Select.tsx",
+          "path": "components/Select/Select.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/select/index.ts",
+          "path": "components/Select/index.ts",
           "type": "ts"
         }
       ],
@@ -240,16 +240,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/modal/Modal.ts",
+          "path": "components/Modal/Modal.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/modal/Modal.tsx",
+          "path": "components/Modal/Modal.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/modal/index.ts",
+          "path": "components/Modal/index.ts",
           "type": "ts"
         }
       ],
@@ -268,16 +268,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/alert/Alert.ts",
+          "path": "components/Alert/Alert.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/alert/Alert.tsx",
+          "path": "components/Alert/Alert.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/alert/index.ts",
+          "path": "components/Alert/index.ts",
           "type": "ts"
         }
       ],
@@ -296,16 +296,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/toast/Toast.ts",
+          "path": "components/Toast/Toast.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/toast/Toast.tsx",
+          "path": "components/Toast/Toast.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/toast/index.ts",
+          "path": "components/Toast/index.ts",
           "type": "ts"
         }
       ],
@@ -324,16 +324,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/avatar/Avatar.ts",
+          "path": "components/Avatar/Avatar.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/avatar/Avatar.tsx",
+          "path": "components/Avatar/Avatar.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/avatar/index.ts",
+          "path": "components/Avatar/index.ts",
           "type": "ts"
         }
       ],
@@ -352,16 +352,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/tooltip/Tooltip.ts",
+          "path": "components/Tooltip/Tooltip.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/tooltip/Tooltip.tsx",
+          "path": "components/Tooltip/Tooltip.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/tooltip/index.ts",
+          "path": "components/Tooltip/index.ts",
           "type": "ts"
         }
       ],
@@ -380,16 +380,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/dropdown-menu/DropdownMenu.ts",
+          "path": "components/Dropdown-menu/DropdownMenu.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/dropdown-menu/DropdownMenu.tsx",
+          "path": "components/Dropdown-menu/DropdownMenu.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/dropdown-menu/index.ts",
+          "path": "components/Dropdown-menu/index.ts",
           "type": "ts"
         }
       ],
@@ -408,16 +408,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/tabs/Tabs.ts",
+          "path": "components/Tabs/Tabs.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/tabs/Tabs.tsx",
+          "path": "components/Tabs/Tabs.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/tabs/index.ts",
+          "path": "components/Tabs/index.ts",
           "type": "ts"
         }
       ],
@@ -436,16 +436,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/accordion/Accordion.ts",
+          "path": "components/Accordion/Accordion.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/accordion/Accordion.tsx",
+          "path": "components/Accordion/Accordion.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/accordion/index.ts",
+          "path": "components/Accordion/index.ts",
           "type": "ts"
         }
       ],
@@ -464,16 +464,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/breadcrumb/Breadcrumb.ts",
+          "path": "components/Breadcrumb/Breadcrumb.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/breadcrumb/Breadcrumb.tsx",
+          "path": "components/Breadcrumb/Breadcrumb.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/breadcrumb/index.ts",
+          "path": "components/Breadcrumb/index.ts",
           "type": "ts"
         }
       ],
@@ -492,16 +492,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/pagination/Pagination.ts",
+          "path": "components/Pagination/Pagination.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/pagination/Pagination.tsx",
+          "path": "components/Pagination/Pagination.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/pagination/index.ts",
+          "path": "components/Pagination/index.ts",
           "type": "ts"
         }
       ],
@@ -520,16 +520,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/progress/Progress.ts",
+          "path": "components/Progress/Progress.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/progress/Progress.tsx",
+          "path": "components/Progress/Progress.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/progress/index.ts",
+          "path": "components/Progress/index.ts",
           "type": "ts"
         }
       ],
@@ -548,16 +548,16 @@
       "registryDependencies": [],
       "files": [
         {
-          "path": "components/ui/skeleton/Skeleton.ts",
+          "path": "components/Skeleton/Skeleton.ts",
           "type": "ts",
           "isMain": true
         },
         {
-          "path": "components/ui/skeleton/Skeleton.tsx",
+          "path": "components/Skeleton/Skeleton.tsx",
           "type": "tsx"
         },
         {
-          "path": "components/ui/skeleton/index.ts",
+          "path": "components/Skeleton/index.ts",
           "type": "ts"
         }
       ],
