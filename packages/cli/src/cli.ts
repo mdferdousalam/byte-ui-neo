@@ -12,6 +12,7 @@ import { themeCommand } from './commands/theme';
 import { listCommand } from './commands/list';
 import { doctorCommand } from './commands/doctor';
 import { diffCommand } from './commands/diff';
+import { removeCommand } from './commands/remove';
 
 const packageJson = require('../package.json');
 
@@ -50,6 +51,8 @@ program
   .command('list')
   .description('List available components')
   .option('--category <category>', 'Filter by category (foundation, overlay, feedback, navigation, etc.)')
+  .option('--search <query>', 'Search components by name or description')
+  .option('--tag <tag>', 'Filter by tag')
   .option('-v, --verbose', 'Show detailed information')
   .action(listCommand);
 
@@ -58,6 +61,13 @@ program
   .command('diff <component>')
   .description('Show differences between installed and registry versions')
   .action(diffCommand);
+
+// hikma remove
+program
+  .command('remove <component>')
+  .description('Remove a component from your project')
+  .option('--force', 'Skip confirmation prompt')
+  .action(removeCommand);
 
 // hikma doctor
 program

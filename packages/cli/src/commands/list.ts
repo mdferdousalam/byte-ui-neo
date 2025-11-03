@@ -49,6 +49,8 @@ interface Registry {
 export async function listCommand(options: {
   category?: string;
   verbose?: boolean;
+  search?: string;
+  tag?: string;
 }) {
   console.log(pc.bold(pc.cyan('📚 HikmaUI Components')));
   console.log();
@@ -71,10 +73,29 @@ export async function listCommand(options: {
   );
   console.log();
 
-  // Filter by category if specified
-  const componentsToShow = options.category
-    ? registry.components.filter(c => c.category === options.category)
-    : registry.components;
+  // Filter components
+  let componentsToShow = registry.components;
+
+  // Filter by category
+  if (options.category) {
+    componentsToShow = componentsToShow.filter(c => c.category === options.category);
+  }
+
+  // Filter by tag
+  if (options.tag) {
+    componentsToShow = componentsToShow.filter(c =>
+      c.tags && c.tags.some(tag => tag.toLowerCase().includes(options.tag!.toLowerCase()))
+    );
+  }
+
+  // Filter by search query (fuzzy match on name and description)
+  if (options.search) {
+    const query = options.search.toLowerCase();
+    componentsToShow = componentsToShow.filter(c =>
+      c.name.toLowerCase().includes(query) ||
+      c.description.toLowerCase().includes(query)
+    );
+  }
 
   if (componentsToShow.length === 0) {
     console.log(pc.yellow(`No components found in category "${options.category}"`));

@@ -77,17 +77,23 @@ export async function addCommand(
   }
 
   // Get components to add
-  const componentsToAdd = options.all
-    ? registry.components.map(c => c.name)
-    : components;
+  let componentsToAdd: string[];
 
-  if (componentsToAdd.length === 0) {
-    console.log(pc.yellow('No components specified.'));
-    console.log(pc.dim('Usage: hikma add button card modal'));
-    console.log(pc.dim('   or: hikma add --all'));
-    return;
+  if (options.all) {
+    componentsToAdd = registry.components.map(c => c.name);
+  } else if (components.length === 0) {
+    // No components specified - launch interactive mode
+    componentsToAdd = await selectComponentsInteractive(registry);
+    if (componentsToAdd.length === 0) {
+      console.log(pc.yellow('No components selected.'));
+      return;
+    }
+  } else {
+    componentsToAdd = components;
   }
 
+  const total = componentsToAdd.length;
+  const showProgress = total > 1;
   const spinner = ora('Installing components...').start();
 
   try {
@@ -97,12 +103,31 @@ export async function addCommand(
       failed: [] as string[],
     };
 
-    for (const componentName of componentsToAdd) {
+    for (let i = 0; i < componentsToAdd.length; i++) {
+      const componentName = componentsToAdd[i];
       const component = registry.components.find(c => c.name === componentName);
+
+      // Update spinner with progress
+      if (showProgress) {
+        spinner.text = `[${i + 1}/${total}] Installing ${componentName}...`;
+      } else {
+        spinner.text = `Installing ${componentName}...`;
+      }
 
       if (!component) {
         results.failed.push(componentName);
-        spinner.text = pc.yellow(`Component "${componentName}" not found in registry`);
+        spinner.stop();
+        console.log();
+        console.log(pc.red(`✗ Component "${componentName}" not found in registry.`));
+
+        // Suggest similar component names
+        const suggestions = findSimilarComponents(componentName, registry.components);
+        if (suggestions.length > 0) {
+          console.log(pc.yellow('Did you mean:'));
+          suggestions.slice(0, 3).forEach(s => console.log(pc.dim(`  - ${s}`)));
+        }
+        console.log();
+        spinner.start();
         continue;
       }
 
@@ -325,4 +350,108 @@ async function copyComponentFile(
 
   // If it's not React and framework is different, could transform here
   // For now, we just copy as-is since we have framework-agnostic core
+}
+
+/**
+ * Interactive component selection with checkbox UI
+ */
+async function selectComponentsInteractive(registry: Registry): Promise<string[]> {
+  console.log(pc.bold(pc.cyan('✨ Select components to add')));
+  console.log(pc.dim('Use space to select, enter to confirm'));
+  console.log();
+
+  // Group components by category
+  const byCategory = new Map<string, RegistryComponent[]>();
+  registry.components.forEach(comp => {
+    if (!byCategory.has(comp.category)) {
+      byCategory.set(comp.category, []);
+    }
+    byCategory.get(comp.category)!.push(comp);
+  });
+
+  // Create choices grouped by category
+  const choices: any[] = [];
+
+  for (const [categoryName, components] of byCategory) {
+    const category = registry.categories.find(c => c.name === categoryName);
+
+    // Add category header
+    choices.push({
+      title: pc.bold(pc.blue(category?.displayName || categoryName)),
+      value: `__category_${categoryName}`,
+      disabled: true,
+    });
+
+    // Add components in this category
+    components.forEach(comp => {
+      const complexity = '●'.repeat(comp.complexity || 0) + '○'.repeat(5 - (comp.complexity || 0));
+      const badges = [];
+      if (comp.wcagCompliant) badges.push('♿');
+      if (comp.keyboardAccessible) badges.push('⌨️');
+
+      choices.push({
+        title: `  ${comp.name.padEnd(15)} ${pc.gray(`[${complexity}]`)} ${badges.join(' ')}`,
+        description: `  ${pc.dim(comp.description)}`,
+        value: comp.name,
+      });
+    });
+  }
+
+  // Show multi-select prompt
+  const { selected } = await prompts({
+    type: 'multiselect',
+    name: 'selected',
+    message: 'Select components',
+    choices,
+    hint: '- Space to select. Return to submit',
+    instructions: false,
+  });
+
+  return selected || [];
+}
+
+/**
+ * Find similar component names using Levenshtein distance
+ */
+function findSimilarComponents(query: string, components: RegistryComponent[]): string[] {
+  const distances = components.map(comp => ({
+    name: comp.name,
+    distance: levenshteinDistance(query.toLowerCase(), comp.name.toLowerCase()),
+  }));
+
+  // Sort by distance and return names with distance <= 3
+  return distances
+    .filter(d => d.distance <= 3)
+    .sort((a, b) => a.distance - b.distance)
+    .map(d => d.name);
+}
+
+/**
+ * Calculate Levenshtein distance between two strings
+ */
+function levenshteinDistance(str1: string, str2: string): number {
+  const len1 = str1.length;
+  const len2 = str2.length;
+  const matrix: number[][] = [];
+
+  for (let i = 0; i <= len1; i++) {
+    matrix[i] = [i];
+  }
+
+  for (let j = 0; j <= len2; j++) {
+    matrix[0][j] = j;
+  }
+
+  for (let i = 1; i <= len1; i++) {
+    for (let j = 1; j <= len2; j++) {
+      const cost = str1[i - 1] === str2[j - 1] ? 0 : 1;
+      matrix[i][j] = Math.min(
+        matrix[i - 1][j] + 1,
+        matrix[i][j - 1] + 1,
+        matrix[i - 1][j - 1] + cost
+      );
+    }
+  }
+
+  return matrix[len1][len2];
 }
