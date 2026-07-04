@@ -14,7 +14,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type ChangeEvent } from 'react';
-import { Switch as SwitchCore, type SwitchProps as SwitchCoreProps } from './Switch';
+import { Switch as SwitchCore, type SwitchProps as SwitchCoreProps } from './Switch.core';
 
 export interface SwitchProps extends Omit<SwitchCoreProps, 'onChange'> {
   /**
@@ -137,5 +137,4 @@ Switch.displayName = 'Switch';
 /**
  * Export types for TypeScript users
  */
-export type { SwitchProps };
 export default Switch;

@@ -230,7 +230,7 @@ export class Button extends BaseComponent<ButtonProps> {
           event.preventDefault();
           return;
         }
-        this.props.onClick?.(event);
+        this.props.onClick?.(event as MouseEvent);
       });
     }
 

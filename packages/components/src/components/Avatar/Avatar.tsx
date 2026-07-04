@@ -21,7 +21,7 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Avatar as AvatarCore, type AvatarProps as AvatarCoreProps } from './Avatar';
+import { Avatar as AvatarCore, type AvatarProps as AvatarCoreProps } from './Avatar.core';
 
 export type AvatarProps = AvatarCoreProps;
 

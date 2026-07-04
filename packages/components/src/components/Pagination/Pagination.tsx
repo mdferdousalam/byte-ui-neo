@@ -29,7 +29,7 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Pagination as PaginationCore, type PaginationProps as PaginationCoreProps } from './Pagination';
+import { Pagination as PaginationCore, type PaginationProps as PaginationCoreProps } from './Pagination.core';
 
 export type PaginationProps = PaginationCoreProps;
 

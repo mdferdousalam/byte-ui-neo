@@ -27,10 +27,10 @@ import React, { useEffect, useRef } from 'react';
 import {
   DropdownMenu as DropdownMenuCore,
   type DropdownMenuProps as DropdownMenuCoreProps,
-} from './DropdownMenu';
+} from './DropdownMenu.core';
 
 export type DropdownMenuProps = DropdownMenuCoreProps;
-export type { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuItemType } from './DropdownMenu';
+export type { DropdownMenuItem, DropdownMenuSeparator, DropdownMenuLabel, DropdownMenuItemType } from './DropdownMenu.core';
 
 export const DropdownMenu: React.FC<DropdownMenuProps> = (props) => {
   const dropdownCoreRef = useRef<DropdownMenuCore | null>(null);

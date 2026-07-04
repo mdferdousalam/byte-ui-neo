@@ -16,7 +16,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type ChangeEvent, type FocusEvent } from 'react';
-import { Input as InputCore, type InputProps as InputCoreProps } from './Input';
+import { Input as InputCore, type InputProps as InputCoreProps } from './Input.core';
 
 export interface InputProps extends Omit<InputCoreProps, 'onChange' | 'onFocus' | 'onBlur' | 'iconStart' | 'iconEnd'> {
   /**
@@ -110,10 +110,10 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         onChange: onChange ? (e: Event, value: string) => {
           onChange(e as any, value);
         } : undefined,
-        onFocus: onFocus ? (e: FocusEvent) => {
+        onFocus: onFocus ? (e: any) => {
           onFocus(e as any);
         } : undefined,
-        onBlur: onBlur ? (e: FocusEvent) => {
+        onBlur: onBlur ? (e: any) => {
           onBlur(e as any);
         } : undefined,
       });
@@ -211,5 +211,4 @@ function convertReactIconToHTML(icon: React.ReactNode): HTMLElement | string {
 /**
  * Export types for TypeScript users
  */
-export type { InputProps };
 export default Input;

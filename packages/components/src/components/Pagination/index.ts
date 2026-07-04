@@ -2,5 +2,5 @@
  * Pagination Component Exports
  */
 
-export { Pagination, createPagination, type PaginationProps } from './Pagination';
-export { default } from './Pagination.tsx';
+export { Pagination, createPagination, type PaginationProps } from './Pagination.core';
+export { default } from './Pagination';

@@ -16,7 +16,7 @@
  */
 
 import React, { useRef, useEffect } from 'react';
-import { Alert as AlertCore, type AlertProps as AlertCoreProps } from './Alert';
+import { Alert as AlertCore, type AlertProps as AlertCoreProps } from './Alert.core';
 
 export interface AlertProps extends AlertCoreProps {}
 
@@ -90,5 +90,5 @@ export const Alert: React.FC<AlertProps> = (props) => {
 
 Alert.displayName = 'Alert';
 
-export type { AlertProps, AlertAction } from './Alert';
+export type { AlertAction } from './Alert.core';
 export default Alert;

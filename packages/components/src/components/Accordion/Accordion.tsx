@@ -25,11 +25,12 @@
  */
 
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import {
   Accordion as AccordionCore,
   type AccordionProps as AccordionCoreProps,
   type AccordionItem as AccordionItemCore,
-} from './Accordion';
+} from './Accordion.core';
 
 export type AccordionItem = Omit<AccordionItemCore, 'content'> & {
   content: React.ReactNode;
@@ -85,7 +86,7 @@ export const Accordion: React.FC<AccordionProps> = ({ items, ...props }) => {
         const container = contentRefs.current.get(item.id);
         if (!container) return null;
 
-        return React.createPortal(item.content, container, item.id);
+        return createPortal(item.content, container, item.id);
       })}
     </>
   );

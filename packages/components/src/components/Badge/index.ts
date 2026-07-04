@@ -4,8 +4,8 @@
  */
 
 // Core badge (framework-agnostic)
-export { Badge as BadgeCore, createBadge, type BadgeProps as BadgeCoreProps } from './Badge';
+export { Badge as BadgeCore, createBadge, type BadgeProps as BadgeCoreProps } from './Badge.core';
 
 // React adapter (default export)
-export { Badge, type BadgeProps } from './Badge.tsx';
-export { default } from './Badge.tsx';
+export { Badge, type BadgeProps } from './Badge';
+export { default } from './Badge';

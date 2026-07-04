@@ -242,7 +242,7 @@ export class Input extends BaseComponent<InputProps> {
     if (this.props.step !== undefined) input.step = String(this.props.step);
     if (this.props.maxLength) input.maxLength = this.props.maxLength;
     if (this.props.pattern) input.pattern = this.props.pattern;
-    if (this.props.autocomplete) input.autocomplete = this.props.autocomplete;
+    if (this.props.autocomplete) input.autocomplete = this.props.autocomplete as AutoFill;
 
     // ARIA attributes
     if (this.props.ariaLabel) {

@@ -19,10 +19,10 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Progress as ProgressCore, type ProgressProps as ProgressCoreProps } from './Progress';
+import { Progress as ProgressCore, type ProgressProps as ProgressCoreProps } from './Progress.core';
 
 export type ProgressProps = ProgressCoreProps;
-export type { ProgressVariant, ProgressSize } from './Progress';
+export type { ProgressVariant, ProgressSize } from './Progress.core';
 
 export const Progress: React.FC<ProgressProps> = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);

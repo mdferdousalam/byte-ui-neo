@@ -16,7 +16,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type ChangeEvent } from 'react';
-import { Radio as RadioCore, type RadioProps as RadioCoreProps } from './Radio';
+import { Radio as RadioCore, type RadioProps as RadioCoreProps } from './Radio.core';
 
 export interface RadioProps extends Omit<RadioCoreProps, 'onChange'> {
   /**
@@ -147,5 +147,4 @@ Radio.displayName = 'Radio';
 /**
  * Export types for TypeScript users
  */
-export type { RadioProps };
 export default Radio;

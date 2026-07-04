@@ -14,7 +14,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type MouseEvent as ReactMouseEvent } from 'react';
-import { Card as CardCore, type CardProps as CardCoreProps } from './Card';
+import { Card as CardCore, type CardProps as CardCoreProps } from './Card.core';
 
 export interface CardProps extends Omit<CardCoreProps, 'children' | 'onClick'> {
   /**
@@ -150,5 +150,4 @@ Card.displayName = 'Card';
 /**
  * Export types for TypeScript users
  */
-export type { CardProps };
 export default Card;

@@ -13,7 +13,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef } from 'react';
-import { Badge as BadgeCore, type BadgeProps as BadgeCoreProps } from './Badge';
+import { Badge as BadgeCore, type BadgeProps as BadgeCoreProps } from './Badge.core';
 
 export interface BadgeProps extends Omit<BadgeCoreProps, 'children' | 'icon'> {
   /**
@@ -152,5 +152,4 @@ function convertReactIconToHTML(icon: React.ReactNode): HTMLElement | string {
 /**
  * Export types for TypeScript users
  */
-export type { BadgeProps };
 export default Badge;

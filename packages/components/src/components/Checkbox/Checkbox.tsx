@@ -14,7 +14,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type ChangeEvent } from 'react';
-import { Checkbox as CheckboxCore, type CheckboxProps as CheckboxCoreProps } from './Checkbox';
+import { Checkbox as CheckboxCore, type CheckboxProps as CheckboxCoreProps } from './Checkbox.core';
 
 export interface CheckboxProps extends Omit<CheckboxCoreProps, 'onChange'> {
   /**
@@ -142,5 +142,4 @@ Checkbox.displayName = 'Checkbox';
 /**
  * Export types for TypeScript users
  */
-export type { CheckboxProps };
 export default Checkbox;

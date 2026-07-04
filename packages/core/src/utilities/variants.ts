@@ -83,15 +83,22 @@ export interface VariantConfig<V extends VariantSchema> {
 }
 
 /**
- * Props type for variant function.
- * Extracts variant keys and adds className support.
+ * Props type for variant components.
+ *
+ * Accepts either a {@link VariantSchema} (used internally) or the function
+ * returned by {@link createVariants}/{@link cva} — matching the ergonomics of
+ * `class-variance-authority`, so `VariantProps<typeof buttonVariants>` works.
  */
-export type VariantProps<V extends VariantSchema> = {
-  [K in keyof V]?: keyof V[K];
-} & {
-  className?: ClassValue;
-  class?: ClassValue; // Alternative syntax
-};
+export type VariantProps<T> = T extends (props?: infer P) => string
+  ? P
+  : T extends VariantSchema
+    ? {
+        [K in keyof T]?: keyof T[K];
+      } & {
+        className?: ClassValue;
+        class?: ClassValue; // Alternative syntax
+      }
+    : never;
 
 /**
  * Creates a type-safe variant function for components.
@@ -152,7 +159,7 @@ export function createVariants<V extends VariantSchema>(
 
       // Get value from props or defaults
       const propValue = props?.[variantKey];
-      const defaultValue = defaultVariants[variantKey];
+      const defaultValue = (defaultVariants as Record<string, string | undefined>)[variantKey];
       const value = propValue !== undefined ? propValue : defaultValue;
 
       // Add variant class if value exists
@@ -170,8 +177,8 @@ export function createVariants<V extends VariantSchema>(
         if (key === 'class') continue; // Skip class property
 
         const conditionValue = compound[key];
-        const propValue = props?.[key];
-        const defaultValue = defaultVariants[key];
+        const propValue = (props as Record<string, unknown> | undefined)?.[key];
+        const defaultValue = (defaultVariants as Record<string, string | undefined>)[key];
         const actualValue = propValue !== undefined ? propValue : defaultValue;
 
         // Handle array or single value conditions

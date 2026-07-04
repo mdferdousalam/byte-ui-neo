@@ -4,8 +4,8 @@
  */
 
 // Core checkbox (framework-agnostic)
-export { Checkbox as CheckboxCore, createCheckbox, type CheckboxProps as CheckboxCoreProps } from './Checkbox';
+export { Checkbox as CheckboxCore, createCheckbox, type CheckboxProps as CheckboxCoreProps } from './Checkbox.core';
 
 // React adapter (default export)
-export { Checkbox, type CheckboxProps } from './Checkbox.tsx';
-export { default } from './Checkbox.tsx';
+export { Checkbox, type CheckboxProps } from './Checkbox';
+export { default } from './Checkbox';

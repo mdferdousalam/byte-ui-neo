@@ -4,8 +4,8 @@
  */
 
 // Core card (framework-agnostic)
-export { Card as CardCore, createCard, type CardProps as CardCoreProps } from './Card';
+export { Card as CardCore, createCard, type CardProps as CardCoreProps } from './Card.core';
 
 // React adapter (default export)
-export { Card, type CardProps } from './Card.tsx';
-export { default } from './Card.tsx';
+export { Card, type CardProps } from './Card';
+export { default } from './Card';

@@ -33,6 +33,8 @@ export const ARIA_ROLES = {
   status: 'status',
   progressbar: 'progressbar',
   tooltip: 'tooltip',
+  region: 'region',
+  navigation: 'navigation',
 } as const;
 
 export type AriaRole = typeof ARIA_ROLES[keyof typeof ARIA_ROLES];

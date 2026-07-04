@@ -16,10 +16,10 @@
  * ```
  */
 
-import { toast as toastCore } from './Toast';
+import { toast as toastCore } from './Toast.core';
 
 // Re-export the toast API for React
 export const toast = toastCore;
 
-export type { ToastProps, ToastOptions, ToastType, ToastPosition, ToastAction } from './Toast';
+export type { ToastProps, ToastOptions, ToastType, ToastPosition, ToastAction } from './Toast.core';
 export default toast;

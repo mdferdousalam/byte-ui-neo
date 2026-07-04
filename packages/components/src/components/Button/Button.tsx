@@ -13,9 +13,9 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type MouseEvent as ReactMouseEvent } from 'react';
-import { Button as ButtonCore, type ButtonProps as ButtonCoreProps } from './Button';
+import { Button as ButtonCore, type ButtonProps as ButtonCoreProps } from './Button.core';
 
-export interface ButtonProps extends Omit<ButtonCoreProps, 'onClick' | 'children'> {
+export interface ButtonProps extends Omit<ButtonCoreProps, 'onClick' | 'children' | 'iconStart' | 'iconEnd'> {
   /**
    * Button content (React children)
    */
@@ -69,7 +69,7 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       iconEnd,
       variant = 'primary',
       size = 'md',
-      fullWidth = false,
+      fullWidth = 'false',
       type = 'button',
       loading = false,
       disabled = false,
@@ -208,5 +208,4 @@ function convertReactNodeToHTML(node: React.ReactNode): HTMLElement | string {
 /**
  * Export types for TypeScript users
  */
-export type { ButtonProps };
 export default Button;

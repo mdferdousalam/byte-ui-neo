@@ -22,10 +22,10 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Skeleton as SkeletonCore, type SkeletonProps as SkeletonCoreProps } from './Skeleton';
+import { Skeleton as SkeletonCore, type SkeletonProps as SkeletonCoreProps } from './Skeleton.core';
 
 export type SkeletonProps = SkeletonCoreProps;
-export type { SkeletonVariant, SkeletonAnimation } from './Skeleton';
+export type { SkeletonVariant, SkeletonAnimation } from './Skeleton.core';
 
 export const Skeleton: React.FC<SkeletonProps> = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);

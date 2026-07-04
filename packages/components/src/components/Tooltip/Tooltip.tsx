@@ -23,7 +23,7 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Tooltip as TooltipCore, type TooltipProps as TooltipCoreProps } from './Tooltip';
+import { Tooltip as TooltipCore, type TooltipProps as TooltipCoreProps } from './Tooltip.core';
 
 export type TooltipProps = TooltipCoreProps;
 

@@ -9,8 +9,8 @@ export {
   createSelect,
   type SelectProps as SelectCoreProps,
   type SelectOption,
-} from './Select';
+} from './Select.core';
 
 // React adapter (default export)
-export { Select, type SelectProps } from './Select.tsx';
-export { default } from './Select.tsx';
+export { Select, type SelectProps } from './Select';
+export { default } from './Select';

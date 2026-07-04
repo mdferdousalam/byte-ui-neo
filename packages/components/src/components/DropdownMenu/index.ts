@@ -10,5 +10,5 @@ export {
   type DropdownMenuSeparator,
   type DropdownMenuLabel,
   type DropdownMenuItemType,
-} from './DropdownMenu';
-export { default } from './DropdownMenu.tsx';
+} from './DropdownMenu.core';
+export { default } from './DropdownMenu';

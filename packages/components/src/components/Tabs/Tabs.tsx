@@ -20,7 +20,8 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Tabs as TabsCore, type TabsProps as TabsCoreProps, type TabItem } from './Tabs';
+import { createPortal } from 'react-dom';
+import { Tabs as TabsCore, type TabsProps as TabsCoreProps, type TabItem } from './Tabs.core';
 
 export type TabsProps = Omit<TabsCoreProps, 'items'> & {
   items: Array<{
@@ -85,7 +86,7 @@ export const Tabs: React.FC<TabsProps> = ({ items, ...props }) => {
         const container = contentRefs.current.get(item.id);
         if (!container) return null;
 
-        return React.createPortal(item.content, container, item.id);
+        return createPortal(item.content, container, item.id);
       })}
     </>
   );

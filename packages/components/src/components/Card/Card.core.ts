@@ -52,7 +52,7 @@ export class Card extends BaseComponent<CardProps> {
     const variantClasses = cardVariants({
       variant: props.variant,
       padding: props.padding,
-      interactive: props.interactive || Boolean(props.onClick || props.href),
+      interactive: props.interactive ?? ((props.onClick || props.href) ? 'true' : 'false'),
     });
 
     super(props, {
@@ -160,7 +160,7 @@ export class Card extends BaseComponent<CardProps> {
           event.preventDefault();
           return;
         }
-        this.props.onClick?.(event);
+        this.props.onClick?.(event as MouseEvent);
       });
     }
 

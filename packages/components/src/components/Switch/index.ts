@@ -4,8 +4,8 @@
  */
 
 // Core switch (framework-agnostic)
-export { Switch as SwitchCore, createSwitch, type SwitchProps as SwitchCoreProps } from './Switch';
+export { Switch as SwitchCore, createSwitch, type SwitchProps as SwitchCoreProps } from './Switch.core';
 
 // React adapter (default export)
-export { Switch, type SwitchProps } from './Switch.tsx';
-export { default } from './Switch.tsx';
+export { Switch, type SwitchProps } from './Switch';
+export { default } from './Switch';

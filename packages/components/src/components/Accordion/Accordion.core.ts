@@ -78,7 +78,7 @@ export class Accordion extends BaseComponent<AccordionProps> {
     this.props.items.forEach((item, index) => {
       const panel = this.createPanel(item, index);
       this.panels.set(item.id, panel);
-      this.container.appendChild(panel);
+      this.container?.appendChild(panel);
     });
 
     return this.container;

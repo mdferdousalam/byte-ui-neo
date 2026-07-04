@@ -4,8 +4,8 @@
  */
 
 // Core alert (framework-agnostic)
-export { Alert as AlertCore, createAlert, type AlertProps as AlertCoreProps, type AlertAction } from './Alert';
+export { Alert as AlertCore, createAlert, type AlertProps as AlertCoreProps, type AlertAction } from './Alert.core';
 
 // React adapter (default export)
-export { Alert, type AlertProps } from './Alert.tsx';
-export { default } from './Alert.tsx';
+export { Alert, type AlertProps } from './Alert';
+export { default } from './Alert';

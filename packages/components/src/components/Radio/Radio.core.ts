@@ -274,7 +274,7 @@ export class Radio extends BaseComponent<RadioProps> {
     const { key } = event;
 
     // Arrow key navigation within radio group
-    if ([KEYS.ARROW_UP, KEYS.ARROW_DOWN, KEYS.ARROW_LEFT, KEYS.ARROW_RIGHT].includes(key)) {
+    if (([KEYS.ARROW_UP, KEYS.ARROW_DOWN, KEYS.ARROW_LEFT, KEYS.ARROW_RIGHT] as string[]).includes(key)) {
       event.preventDefault();
       this.navigateRadioGroup(key);
     }

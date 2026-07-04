@@ -21,10 +21,10 @@
  */
 
 import React, { useEffect, useRef } from 'react';
-import { Breadcrumb as BreadcrumbCore, type BreadcrumbProps as BreadcrumbCoreProps } from './Breadcrumb';
+import { Breadcrumb as BreadcrumbCore, type BreadcrumbProps as BreadcrumbCoreProps } from './Breadcrumb.core';
 
 export type BreadcrumbProps = BreadcrumbCoreProps;
-export type { BreadcrumbItem } from './Breadcrumb';
+export type { BreadcrumbItem } from './Breadcrumb.core';
 
 export const Breadcrumb: React.FC<BreadcrumbProps> = (props) => {
   const containerRef = useRef<HTMLDivElement>(null);

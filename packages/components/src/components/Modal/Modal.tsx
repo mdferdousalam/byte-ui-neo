@@ -20,7 +20,7 @@
  */
 
 import React, { useRef, useEffect, type ReactNode } from 'react';
-import { Modal as ModalCore, type ModalProps as ModalCoreProps } from './Modal';
+import { Modal as ModalCore, type ModalProps as ModalCoreProps } from './Modal.core';
 
 export interface ModalProps extends Omit<ModalCoreProps, 'content' | 'headerContent' | 'footerContent'> {
   /**
@@ -116,9 +116,9 @@ export const Modal: React.FC<ModalProps> = (props) => {
   } = props;
 
   const modalCoreRef = useRef<ModalCore | null>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
-  const headerRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLDivElement | null>(null);
+  const footerRef = useRef<HTMLDivElement | null>(null);
 
   // Create modal instance
   useEffect(() => {
@@ -219,5 +219,4 @@ Modal.displayName = 'Modal';
 /**
  * Export types for TypeScript users
  */
-export type { ModalProps };
 export default Modal;

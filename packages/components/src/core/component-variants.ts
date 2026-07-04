@@ -46,7 +46,7 @@ export const buttonVariants = cva({
   defaultVariants: {
     variant: 'primary',
     size: 'md',
-    fullWidth: false,
+    fullWidth: 'false',
   },
 });
 
@@ -103,7 +103,7 @@ export const cardVariants = cva({
   defaultVariants: {
     variant: 'elevated',
     padding: 'md',
-    interactive: false,
+    interactive: 'false',
   },
 });
 
@@ -203,7 +203,7 @@ export const avatarVariants = cva({
   },
   defaultVariants: {
     size: 'md',
-    ring: false,
+    ring: 'false',
   },
 });
 

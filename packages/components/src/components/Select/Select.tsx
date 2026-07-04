@@ -17,7 +17,7 @@
  */
 
 import React, { useRef, useEffect, forwardRef, type ChangeEvent } from 'react';
-import { Select as SelectCore, type SelectProps as SelectCoreProps } from './Select';
+import { Select as SelectCore, type SelectProps as SelectCoreProps } from './Select.core';
 
 export interface SelectProps extends Omit<SelectCoreProps, 'onChange'> {
   /**
@@ -167,6 +167,5 @@ Select.displayName = 'Select';
 /**
  * Export types for TypeScript users
  */
-export type { SelectProps };
-export type { SelectOption } from './Select';
+export type { SelectOption } from './Select.core';
 export default Select;
