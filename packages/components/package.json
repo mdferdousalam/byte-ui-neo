@@ -1,7 +1,7 @@
 {
   "name": "@hikmaui/components",
-  "version": "0.8.0",
-  "description": "React components for HikmaUI - zero external dependencies except React. 20 production-ready components - COMPLETE (100%) 🎉 - Button, Input, Card, Badge, Checkbox, Radio, Switch, Select, Modal, Alert, Toast, Avatar, Tooltip, DropdownMenu, Tabs, Accordion, Breadcrumb, Pagination, Progress, Skeleton",
+  "version": "0.9.0",
+  "description": "20 accessible, idiomatic React components for HikmaUI — zero runtime dependencies (React + React DOM peers).",
   "type": "module",
   "main": "dist/index.cjs",
   "module": "dist/index.js",

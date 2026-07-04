@@ -1,6 +1,6 @@
 {
   "name": "@hikmaui/cli",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Production-ready CLI for HikmaUI - Interactive component management with auto-install, version tracking, diff, and smart updates",
   "main": "dist/index.js",
   "bin": {

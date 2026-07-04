@@ -1,6 +1,6 @@
 {
   "name": "@hikmaui/core",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "HikmaUI core utilities, JIT compiler, and zero-dependency component utilities. True zero dependencies with optional performance enhancements (fast-glob, chokidar).",
   "type": "module",
   "main": "dist/index.cjs",
