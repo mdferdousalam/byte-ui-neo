@@ -177,8 +177,16 @@ function simpleDiff(oldContent: string, newContent: string): DiffLine[] {
  * Get the path to a registry file
  */
 async function getRegistryFilePath(registryPath: string): Promise<string> {
-  // Registry path format: "components/Button/Button.ts"
-  const templatesDir = resolve(__dirname, '../../templates');
+  // Registry path format: "components/Button/Button.ts".
+  // Build bundles to dist/cli.js (__dirname = dist/), so templates are at
+  // ../templates; ../../templates covers a non-bundled layout.
+  const candidates = [
+    resolve(__dirname, '../templates'),
+    resolve(__dirname, '../../templates'),
+    resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates'),
+  ];
+  const templatesDir =
+    candidates.find((d) => existsSync(join(d, registryPath))) ?? candidates[0];
   return join(templatesDir, registryPath);
 }
 
@@ -200,12 +208,12 @@ async function loadCliConfig(): Promise<any> {
  */
 async function loadRegistry(): Promise<any> {
   try {
-    const packagePath = resolve(
-      process.cwd(),
-      'node_modules/@hikmaui/cli/templates/registry.json'
-    );
-    const cliPath = resolve(__dirname, '../../templates/registry.json');
-    const registryPath = existsSync(packagePath) ? packagePath : cliPath;
+    const candidates = [
+      resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/registry.json'),
+      resolve(__dirname, '../templates/registry.json'),
+      resolve(__dirname, '../../templates/registry.json'),
+    ];
+    const registryPath = candidates.find((p) => existsSync(p)) ?? candidates[0];
 
     const content = await readFile(registryPath, 'utf-8');
     return JSON.parse(content);

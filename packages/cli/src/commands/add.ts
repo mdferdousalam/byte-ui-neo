@@ -236,13 +236,18 @@ async function loadCliConfig(): Promise<CliConfig | null> {
 
 async function loadRegistry(): Promise<Registry | null> {
   try {
-    // Try to load from installed package first
-    const packagePath = resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/registry.json');
-
-    // Fallback to CLI package directory for development
-    const cliPath = resolve(__dirname, '../../templates/registry.json');
-
-    const registryPath = existsSync(packagePath) ? packagePath : cliPath;
+    // The build bundles everything into dist/cli.js, so __dirname is `dist/`
+    // and templates live at `../templates`. `../../templates` covers a
+    // non-bundled dist/commands/ layout. Also handle a locally-installed dep.
+    const candidates = [
+      resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/registry.json'),
+      resolve(__dirname, '../templates/registry.json'),
+      resolve(__dirname, '../../templates/registry.json'),
+    ];
+    const registryPath = candidates.find((p) => existsSync(p));
+    if (!registryPath) {
+      throw new Error(`registry.json not found. Searched: ${candidates.join(', ')}`);
+    }
     const content = await readFile(registryPath, 'utf-8');
     return JSON.parse(content);
   } catch (error) {
@@ -315,26 +320,19 @@ async function copyComponentFile(
   targetDir: string,
   framework: string
 ): Promise<void> {
-  // Determine source path (from bundled templates)
-  // This works both in development and when published to npm
-  const templatesDir = resolve(__dirname, '../../templates/components');
-
-  // Fallback locations for different installation scenarios
-  const possibleDirs = [
-    templatesDir, // Normal: dist/commands/add.js → ../../templates/components
-    resolve(__dirname, '../../../templates/components'), // Alt structure
-    resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/components'), // Installed globally
+  // Determine source path. Registry file paths are relative to the templates
+  // root (e.g. "components/Button/Button.ts"), so the base is `templates`, not
+  // `templates/components`. Build bundles to dist/cli.js (__dirname = dist/), so
+  // the root is at ../templates; ../../templates covers a non-bundled layout.
+  const possibleRoots = [
+    resolve(__dirname, '../templates'), // bundled: dist/cli.js
+    resolve(__dirname, '../../templates'), // non-bundled: dist/commands/add.js
+    resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates'), // installed dep
   ];
+  const templatesRoot =
+    possibleRoots.find((root) => existsSync(join(root, file.path))) ?? possibleRoots[0];
 
-  let componentsSourceDir = templatesDir;
-  for (const dir of possibleDirs) {
-    if (existsSync(dir)) {
-      componentsSourceDir = dir;
-      break;
-    }
-  }
-
-  const sourcePath = join(componentsSourceDir, file.path);
+  const sourcePath = join(templatesRoot, file.path);
 
   // Determine target filename
   const filename = file.path.split('/').pop() || '';
@@ -342,7 +340,7 @@ async function copyComponentFile(
 
   // Check if source file exists
   if (!existsSync(sourcePath)) {
-    throw new Error(`Source file not found: ${sourcePath}\nSearched in: ${componentsSourceDir}`);
+    throw new Error(`Source file not found: ${sourcePath}\nSearched in: ${templatesRoot}`);
   }
 
   // Copy file

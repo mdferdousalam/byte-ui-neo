@@ -164,16 +164,14 @@ export async function listCommand(options: {
 
 async function loadRegistry(): Promise<Registry | null> {
   try {
-    // Try to load from installed package first
-    const packagePath = resolve(
-      process.cwd(),
-      'node_modules/@hikmaui/cli/templates/registry.json'
-    );
-
-    // Fallback to CLI package directory for development
-    const cliPath = resolve(__dirname, '../../templates/registry.json');
-
-    const registryPath = existsSync(packagePath) ? packagePath : cliPath;
+    // Build bundles to dist/cli.js (__dirname = dist/), so templates are at
+    // ../templates; ../../templates covers a non-bundled layout.
+    const candidates = [
+      resolve(process.cwd(), 'node_modules/@hikmaui/cli/templates/registry.json'),
+      resolve(__dirname, '../templates/registry.json'),
+      resolve(__dirname, '../../templates/registry.json'),
+    ];
+    const registryPath = candidates.find((p) => existsSync(p)) ?? candidates[0];
     const content = await readFile(registryPath, 'utf-8');
     return JSON.parse(content);
   } catch (error) {
