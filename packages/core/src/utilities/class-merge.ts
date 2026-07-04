@@ -97,20 +97,26 @@ const utilityTypeMap: Record<string, RegExp> = {
   'bg-repeat': /^bg-(no-repeat|repeat|repeat-x|repeat-y)$/,
   'bg-attachment': /^bg-(fixed|local|scroll)$/,
 
-  // Border
-  'border': /^border$/,
+  // Border (bare `border` and `border-2` are both border-width and conflict)
   'border-x': /^border-x$/,
   'border-y': /^border-y$/,
   'border-t': /^border-t$/,
   'border-r': /^border-r$/,
   'border-b': /^border-b$/,
   'border-l': /^border-l$/,
-  'border-width': /^border-\d/,
-  'border-color': /^border-(?!\d|x|y|t|r|b|l|solid|dashed|dotted|double|none|collapse|separate)/,
+  'border-width': /^border(-\d+)?$/,
   'border-style': /^border-(solid|dashed|dotted|double|none)$/,
+  // Exclude the directional sides (border-b, border-l-2, …) and styles, but
+  // NOT colours that merely start with those letters (border-blue, border-red).
+  'border-color': /^border-(?!(x|y|t|r|b|l)(-|$)|\d|solid|dashed|dotted|double|none|collapse|separate)/,
   'border-radius': /^rounded/,
   'divide-x': /^divide-x/,
   'divide-y': /^divide-y/,
+
+  // Ring
+  'ring-width': /^ring(-\d+)?$/,
+  'ring-color': /^ring-(?!\d|offset|inset)/,
+  'ring-offset': /^ring-offset-/,
 
   // Effects
   'box-shadow': /^shadow/,
@@ -237,17 +243,21 @@ export class ClassMerger {
     // Track utility types and their latest class
     const utilityMap = new Map<string, string>();
 
-    // Process classes in order (later wins)
+    // Process classes in order (later wins).
+    // Utilities are keyed by "<variant-prefix><conflict-type>" so a later class
+    // of the same type AND variant replaces an earlier one, while the same
+    // utility under a different variant (hover: vs focus:) is kept separately.
+    // Non-utilities are keyed by their full name so they simply de-duplicate.
+    // Deleting before setting moves the surviving class to the end, preserving
+    // "later wins" ordering.
     for (const className of classList) {
+      const base = this.stripVariants(className);
+      const prefix = className.slice(0, className.length - base.length);
       const type = this.getUtilityType(className);
+      const key = type ? `${prefix}${type}` : className;
 
-      if (type) {
-        // It's a utility - store by type (overwrites earlier)
-        utilityMap.set(`${type}:${className}`, className);
-      } else {
-        // Not a utility - always include (treat as unique)
-        utilityMap.set(className, className);
-      }
+      utilityMap.delete(key);
+      utilityMap.set(key, className);
     }
 
     // Return merged classes

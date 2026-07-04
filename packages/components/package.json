@@ -1,30 +1,32 @@
 {
   "name": "@hikmaui/components",
-  "version": "0.8.0",
-  "description": "React components for HikmaUI - zero external dependencies except React. 20 production-ready components - COMPLETE (100%) 🎉 - Button, Input, Card, Badge, Checkbox, Radio, Switch, Select, Modal, Alert, Toast, Avatar, Tooltip, DropdownMenu, Tabs, Accordion, Breadcrumb, Pagination, Progress, Skeleton",
+  "version": "0.9.0",
+  "description": "20 accessible, idiomatic React components for HikmaUI — zero runtime dependencies (React + React DOM peers).",
   "type": "module",
-  "main": "dist/index.js",
-  "module": "dist/index.mjs",
+  "main": "dist/index.cjs",
+  "module": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/index.d.ts"
-    },
-    "./lib/*": {
-      "import": "./dist/lib/*.mjs",
-      "require": "./dist/lib/*.js",
-      "types": "./dist/lib/*.d.ts"
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
     }
   },
   "files": [
     "dist"
   ],
   "scripts": {
-    "build": "tsup src/index.ts --format cjs,esm",
-    "dev": "tsup src/index.ts --format cjs,esm --watch",
-    "type-check": "tsc --noEmit"
+    "build": "tsup src/index.ts --format cjs,esm --dts",
+    "dev": "tsup src/index.ts --format cjs,esm --dts --watch",
+    "type-check": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "keywords": [
     "hikmaui",
@@ -43,9 +45,16 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "^6.4.2",
+    "@testing-library/react": "^16.0.1",
+    "@testing-library/user-event": "^14.5.2",
     "@types/react": "^18.2.0",
     "@types/react-dom": "^18.2.0",
+    "jsdom": "^24.0.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
     "tsup": "^8.0.1",
-    "typescript": "^5.3.3"
+    "typescript": "^5.3.3",
+    "vitest": "^1.2.2"
   }
 }

@@ -140,7 +140,8 @@ export class JITCompiler {
     for (const className of classes) {
       // Skip if already cached and in production
       if (this.mode === 'production' && this.classCache.has(className)) {
-        css.push(this.classCache.get(className)!.css);
+        const cached = this.classCache.get(className);
+        if (cached?.css) css.push(cached.css);
         continue;
       }
 
@@ -152,10 +153,10 @@ export class JITCompiler {
       // Generate utility CSS
       const utility = this.utilityGenerator.generate(parsed.utility, parsed.value);
 
-      if (!utility) continue;
+      if (!utility || !utility.css) continue;
 
       // Apply variants
-      let compiledCSS = utility.css;
+      let compiledCSS: string = utility.css;
 
       if (parsed.variants.length > 0) {
         compiledCSS = this.variantHandler.apply(utility.css, parsed.variants);

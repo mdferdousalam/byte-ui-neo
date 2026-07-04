@@ -13,8 +13,6 @@
     "outDir": "dist",
     "rootDir": "src",
     "jsx": "react-jsx",
-    "declaration": true,
-    "declarationMap": true,
     "sourceMap": false
   },
   "include": ["src/**/*"],

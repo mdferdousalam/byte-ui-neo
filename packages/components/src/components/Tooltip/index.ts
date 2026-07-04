@@ -2,5 +2,4 @@
  * Tooltip Component Exports
  */
 
-export { Tooltip, createTooltip, type TooltipProps, type TooltipPosition } from './Tooltip';
-export { default } from './Tooltip.tsx';
+export { Tooltip, default, type TooltipProps, type TooltipPosition } from './Tooltip';

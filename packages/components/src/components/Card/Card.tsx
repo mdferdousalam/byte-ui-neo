@@ -1,35 +1,13 @@
 /**
- * Card Component - React Adapter
- * Wraps the framework-agnostic Card core for React
+ * Card Component - React
+ * Idiomatic React implementation rendering real JSX.
  *
- * Usage:
- * ```tsx
- * import { Card } from '@hikmaui/components';
- *
- * <Card variant="elevated">
- *   <h3>Card Title</h3>
- *   <p>Card content goes here...</p>
- * </Card>
- * ```
- */
-
-import React, { useRef, useEffect, forwardRef, type MouseEvent as ReactMouseEvent } from 'react';
-import { Card as CardCore, type CardProps as CardCoreProps } from './Card';
-
-export interface CardProps extends Omit<CardCoreProps, 'children' | 'onClick'> {
-  /**
-   * Card content (React children)
-   */
-  children?: React.ReactNode;
-
-  /**
-   * Click handler (React event)
-   */
-  onClick?: (event: ReactMouseEvent<HTMLDivElement | HTMLAnchorElement>) => void;
-}
-
-/**
- * Card Component for React
+ * Features:
+ * - Multiple variants (elevated, outline, glass, flat) via the shared `cardVariants` (cva)
+ * - Padding options (none, sm, md, lg)
+ * - Interactive state (clickable) with button semantics + keyboard support
+ * - Polymorphic: renders a <div> (or article/section/aside) or an <a> (when `href`)
+ * - WCAG AA compliant (focus management, role="button" for interactive cards)
  *
  * @example
  * ```tsx
@@ -60,95 +38,129 @@ export interface CardProps extends Omit<CardCoreProps, 'children' | 'onClick'> {
  * </Card>
  * ```
  */
+
+import React, {
+  forwardRef,
+  type MouseEvent as ReactMouseEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
+import { cn } from '@hikmaui/core';
+import { cardVariants, type CardVariants } from '../../core/component-variants';
+import type { BaseComponentProps } from '../../core/base-component';
+
+export interface CardProps extends BaseComponentProps {
+  /** Visual variant. */
+  variant?: NonNullable<CardVariants['variant']>;
+  /** Padding preset. */
+  padding?: NonNullable<CardVariants['padding']>;
+  /** Whether the card is interactive (clickable / keyboard-focusable). */
+  interactive?: boolean;
+  /** Card content. */
+  children?: React.ReactNode;
+  /** Click handler (for interactive cards). */
+  onClick?: (event: ReactMouseEvent<HTMLDivElement | HTMLAnchorElement>) => void;
+  /** Render as a link with this href. */
+  href?: string;
+  /** Anchor target (only when rendering an anchor). */
+  target?: '_blank' | '_self' | '_parent' | '_top';
+  /** Element to render when not a link. */
+  as?: 'div' | 'article' | 'section' | 'aside';
+}
+
 export const Card = forwardRef<HTMLDivElement | HTMLAnchorElement, CardProps>(
-  (props, ref) => {
+  function Card(props, ref) {
     const {
-      children,
-      onClick,
       variant = 'elevated',
       padding = 'md',
       interactive,
-      ...coreProps
+      children,
+      onClick,
+      href,
+      target,
+      as = 'div',
+      disabled = false,
+      className,
+      id,
+      ariaLabel,
+      ariaDescribedBy,
+      dataTestId,
     } = props;
 
-    const elementRef = useRef<HTMLDivElement | HTMLAnchorElement>(null);
-    const cardCoreRef = useRef<CardCore | null>(null);
-    const contentRef = useRef<HTMLDivElement>(null);
+    // Interactive when explicitly set, or implicitly when a handler / link is present.
+    const isInteractive = interactive ?? Boolean(onClick || href);
 
-    useEffect(() => {
-      // Create card core instance
-      cardCoreRef.current = new CardCore({
+    const classes = cn(
+      cardVariants({
         variant,
         padding,
-        interactive,
-        ...coreProps,
-        onClick: onClick ? (e: MouseEvent) => {
-          onClick(e as any);
-        } : undefined,
-      });
+        interactive: isInteractive ? 'true' : 'false',
+      }),
+      disabled && 'opacity-50 cursor-not-allowed',
+      className
+    );
 
-      // Create and mount element
-      const element = cardCoreRef.current.createElement();
-
-      if (elementRef.current?.parentNode) {
-        elementRef.current.parentNode.replaceChild(element, elementRef.current);
+    const handleClick = (event: ReactMouseEvent<HTMLDivElement | HTMLAnchorElement>) => {
+      if (disabled) {
+        event.preventDefault();
+        return;
       }
+      onClick?.(event);
+    };
 
-      // Set ref
-      (elementRef as any).current = element;
-      if (typeof ref === 'function') {
-        ref(element);
-      } else if (ref) {
-        ref.current = element;
-      }
-
-      // Mount React children into card
-      if (contentRef.current && element) {
-        element.innerHTML = '';
-        element.appendChild(contentRef.current);
-      }
-
-      // Cleanup
-      return () => {
-        cardCoreRef.current?.destroy();
-      };
-    }, [
-      onClick,
-      variant,
-      padding,
-      interactive,
-      coreProps.disabled,
-      coreProps.href,
-      coreProps.target,
-      coreProps.className,
-      ref,
-    ]);
-
-    // Update disabled state dynamically
-    useEffect(() => {
-      if (cardCoreRef.current && coreProps.disabled !== undefined) {
-        cardCoreRef.current.setDisabled(coreProps.disabled);
-      }
-    }, [coreProps.disabled]);
-
-    // Two-phase render: React children container + card element
-    return (
-      <>
-        {/* Hidden container for React children */}
-        <div ref={contentRef} style={{ display: 'contents' }}>
+    // Render as an anchor when an href is provided.
+    if (href) {
+      return (
+        <a
+          ref={ref as React.Ref<HTMLAnchorElement>}
+          href={disabled ? undefined : href}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+          id={id}
+          className={classes}
+          aria-label={ariaLabel}
+          aria-describedby={ariaDescribedBy}
+          aria-disabled={disabled || undefined}
+          data-testid={dataTestId}
+          style={disabled ? { pointerEvents: 'none' } : undefined}
+          onClick={handleClick}
+        >
           {children}
-        </div>
-        {/* Placeholder for card element (will be replaced by cardCore.createElement()) */}
-        <div ref={elementRef as any} />
-      </>
+        </a>
+      );
+    }
+
+    const Element = as;
+
+    return (
+      <Element
+        ref={ref as React.Ref<HTMLDivElement>}
+        id={id}
+        className={classes}
+        role={isInteractive ? 'button' : undefined}
+        tabIndex={isInteractive ? (disabled ? -1 : 0) : undefined}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        aria-disabled={disabled || undefined}
+        data-testid={dataTestId}
+        onClick={isInteractive || onClick ? handleClick : undefined}
+        onKeyDown={
+          isInteractive
+            ? (event: ReactKeyboardEvent<HTMLDivElement>) => {
+                if (disabled) return;
+                if (event.key === 'Enter' || event.key === ' ' || event.key === 'Spacebar') {
+                  event.preventDefault();
+                  event.currentTarget.click();
+                }
+              }
+            : undefined
+        }
+      >
+        {children}
+      </Element>
     );
   }
 );
 
 Card.displayName = 'Card';
 
-/**
- * Export types for TypeScript users
- */
-export type { CardProps };
 export default Card;

@@ -1,14 +1,15 @@
 {
   "name": "@hikmaui/cli",
-  "version": "0.2.0",
-  "description": "CLI tool for HikmaUI - init, add components, and more",
+  "version": "0.4.2",
+  "description": "Production-ready CLI for HikmaUI - Interactive component management with auto-install, version tracking, diff, and smart updates",
   "main": "dist/index.js",
   "bin": {
     "hikma": "./dist/cli.js"
   },
   "files": [
     "dist",
-    "templates"
+    "templates/registry.json",
+    "templates/components"
   ],
   "scripts": {
     "build": "tsup src/cli.ts src/index.ts --format cjs,esm --dts",

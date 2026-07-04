@@ -23,7 +23,9 @@ export interface ThemeConfig {
   fontWeight?: Record<string, string>;
   borderRadius?: Record<string, string>;
   boxShadow?: Record<string, string>;
+  maxWidth?: Record<string, string>;
   zIndex?: Record<string | number, string>;
   opacity?: Record<string | number, string>;
+  transitionDuration?: Record<string, string>;
   extend?: Partial<ThemeConfig>;
 }

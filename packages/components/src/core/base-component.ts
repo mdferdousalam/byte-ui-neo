@@ -9,13 +9,13 @@
  * - Event handling abstraction for framework adapters
  */
 
-import { cn } from '@hikmaui/core';
+import { cn, type ClassValue } from '@hikmaui/core';
 
 export interface BaseComponentProps {
   /**
    * Additional CSS classes to apply
    */
-  className?: string;
+  className?: ClassValue;
 
   /**
    * Component ID (auto-generated if not provided)
@@ -98,7 +98,7 @@ export abstract class BaseComponent<TProps extends BaseComponentProps = BaseComp
    * Get computed class names for component
    */
   protected getClassNames(): string {
-    const classes: string[] = [this.styles.base];
+    const classes: ClassValue[] = [this.styles.base];
 
     if (this.props.disabled && this.styles.disabled) {
       classes.push(this.styles.disabled);
