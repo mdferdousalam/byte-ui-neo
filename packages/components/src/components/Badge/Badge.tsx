@@ -1,155 +1,134 @@
 /**
- * Badge Component - React Adapter
- * Wraps the framework-agnostic Badge core for React
+ * Badge Component - React
+ * Idiomatic React implementation rendering real JSX.
  *
- * Usage:
- * ```tsx
- * import { Badge } from '@hikmaui/components';
- *
- * <Badge color="blue">New</Badge>
- * <Badge variant="outline" color="green">Success</Badge>
- * <Badge variant="dot" color="red">3 unread</Badge>
- * ```
- */
-
-import React, { useRef, useEffect, forwardRef } from 'react';
-import { Badge as BadgeCore, type BadgeProps as BadgeCoreProps } from './Badge.core';
-
-export interface BadgeProps extends Omit<BadgeCoreProps, 'children' | 'icon'> {
-  /**
-   * Badge content (React children)
-   */
-  children?: React.ReactNode;
-
-  /**
-   * Icon (React element)
-   */
-  icon?: React.ReactNode;
-}
-
-/**
- * Badge Component for React
+ * Features:
+ * - Variants: solid, outline, dot (via the shared `badgeVariants` cva)
+ * - Color options (blue, green, red, yellow, gray)
+ * - Size options (sm, md, lg)
+ * - Optional leading icon
+ * - Dismissible option with fade-out animation + onDismiss callback
+ * - Accessible labels (aria-label, data-testid)
  *
  * @example
  * ```tsx
- * // Solid badge (default)
  * <Badge color="blue">New</Badge>
- *
- * // Outline badge
  * <Badge variant="outline" color="green">Success</Badge>
- *
- * // Dot badge
  * <Badge variant="dot" color="red">3 unread messages</Badge>
- *
- * // Dismissible badge
- * <Badge dismissible onDismiss={() => console.log('dismissed')}>
- *   Dismissible
- * </Badge>
- *
- * // With icon
- * <Badge icon={<CheckIcon />} color="green">
- *   Verified
- * </Badge>
- *
- * // Different sizes
- * <Badge size="sm">Small</Badge>
- * <Badge size="md">Medium</Badge>
- * <Badge size="lg">Large</Badge>
+ * <Badge icon={<CheckIcon />} color="green">Verified</Badge>
+ * <Badge dismissible onDismiss={() => console.log('dismissed')}>Dismissible</Badge>
  * ```
  */
-export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(
-  (props, ref) => {
-    const {
-      children,
-      icon,
-      variant = 'solid',
-      color = 'blue',
-      size = 'md',
-      ...coreProps
-    } = props;
 
-    const elementRef = useRef<HTMLSpanElement>(null);
-    const badgeCoreRef = useRef<BadgeCore | null>(null);
+import React, { forwardRef, useState } from 'react';
+import { cn } from '@hikmaui/core';
+import { badgeVariants, type BadgeVariants } from '../../core/component-variants';
+import type { BaseComponentProps } from '../../core/base-component';
 
-    useEffect(() => {
-      // Convert React children to HTML or string
-      const childrenContent = typeof children === 'string'
-        ? children
-        : children?.toString() || '';
+export interface BadgeProps extends BaseComponentProps {
+  /** Visual variant. */
+  variant?: NonNullable<BadgeVariants['variant']>;
+  /** Color. */
+  color?: NonNullable<BadgeVariants['color']>;
+  /** Size. */
+  size?: NonNullable<BadgeVariants['size']>;
+  /** Badge content (React children). */
+  children?: React.ReactNode;
+  /** Icon rendered before the content. */
+  icon?: React.ReactNode;
+  /** Whether the badge is dismissible. */
+  dismissible?: boolean;
+  /** Called after the badge is dismissed. */
+  onDismiss?: () => void;
+}
 
-      // Convert React icon to HTML
-      const iconElement = icon ? convertReactIconToHTML(icon) : undefined;
+/** Dot indicator color for the `dot` variant. */
+const dotColorMap: Record<NonNullable<BadgeVariants['color']>, string> = {
+  blue: 'bg-blue-600',
+  green: 'bg-green-600',
+  red: 'bg-red-600',
+  yellow: 'bg-yellow-500',
+  gray: 'bg-gray-600',
+};
 
-      // Create badge core instance
-      badgeCoreRef.current = new BadgeCore({
-        variant,
-        color,
-        size,
-        ...coreProps,
-        children: childrenContent,
-        icon: iconElement,
-      });
+export const Badge = forwardRef<HTMLSpanElement, BadgeProps>(function Badge(props, ref) {
+  const {
+    variant = 'solid',
+    color = 'blue',
+    size = 'md',
+    children,
+    icon,
+    dismissible = false,
+    onDismiss,
+    className,
+    id,
+    ariaLabel,
+    ariaDescribedBy,
+    dataTestId,
+  } = props;
 
-      // Create and mount element
-      const element = badgeCoreRef.current.createElement();
+  const [dismissing, setDismissing] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
 
-      if (elementRef.current?.parentNode) {
-        elementRef.current.parentNode.replaceChild(element, elementRef.current);
-      }
+  const classes = cn(badgeVariants({ variant, color, size }), className);
 
-      // Set ref
-      (elementRef as any).current = element;
-      if (typeof ref === 'function') {
-        ref(element);
-      } else if (ref) {
-        ref.current = element;
-      }
+  const handleDismiss = (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.stopPropagation();
+    setDismissing(true);
+    // Match the 200ms fade-out from the original implementation.
+    window.setTimeout(() => {
+      setDismissed(true);
+      onDismiss?.();
+    }, 200);
+  };
 
-      // Cleanup
-      return () => {
-        badgeCoreRef.current?.destroy();
-      };
-    }, [
-      children,
-      icon,
-      variant,
-      color,
-      size,
-      coreProps.dismissible,
-      coreProps.onDismiss,
-      ref,
-    ]);
-
-    // Return placeholder element (will be replaced by badgeCore.createElement())
-    return <span ref={elementRef as any} />;
+  if (dismissed) {
+    return null;
   }
-);
+
+  return (
+    <span
+      ref={ref}
+      id={id}
+      className={classes}
+      aria-label={ariaLabel}
+      aria-describedby={ariaDescribedBy}
+      data-testid={dataTestId}
+      style={
+        dismissing
+          ? { transition: 'opacity 200ms, transform 200ms', opacity: 0, transform: 'scale(0.9)' }
+          : undefined
+      }
+    >
+      {variant === 'dot' && (
+        <span
+          aria-hidden="true"
+          className={cn('inline-block h-2 w-2 rounded-full', dotColorMap[color])}
+        />
+      )}
+      {icon && <span className="inline-flex items-center mr-1">{icon}</span>}
+      {children}
+      {dismissible && (
+        <button
+          type="button"
+          aria-label="Dismiss"
+          className="inline-flex items-center justify-center ml-1 h-4 w-4 rounded-full hover:bg-black/10 transition-colors"
+          onClick={handleDismiss}
+        >
+          <svg className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M6 18L18 6M6 6l12 12"
+            />
+          </svg>
+        </button>
+      )}
+    </span>
+  );
+});
 
 Badge.displayName = 'Badge';
 
-/**
- * Helper: Convert React icon to HTML element
- */
-function convertReactIconToHTML(icon: React.ReactNode): HTMLElement | string {
-  if (typeof icon === 'string') {
-    return icon;
-  }
-
-  // Create temporary container for React icon
-  const container = document.createElement('span');
-  container.className = 'h-4 w-4';
-
-  // Placeholder - in production, use ReactDOMServer.renderToString()
-  if (React.isValidElement(icon)) {
-    container.innerHTML = `<svg class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-      <circle cx="10" cy="10" r="6"/>
-    </svg>`;
-  }
-
-  return container;
-}
-
-/**
- * Export types for TypeScript users
- */
 export default Badge;

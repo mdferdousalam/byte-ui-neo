@@ -1,214 +1,245 @@
 /**
- * Input Component - React Adapter
- * Wraps the framework-agnostic Input core for React
+ * Input Component - React
+ * Idiomatic React implementation rendering real JSX.
  *
- * Usage:
- * ```tsx
- * import { Input } from '@hikmaui/components';
- *
- * <Input
- *   type="email"
- *   label="Email"
- *   placeholder="Enter your email"
- *   onChange={(e, value) => console.log(value)}
- * />
- * ```
- */
-
-import React, { useRef, useEffect, forwardRef, type ChangeEvent, type FocusEvent } from 'react';
-import { Input as InputCore, type InputProps as InputCoreProps } from './Input.core';
-
-export interface InputProps extends Omit<InputCoreProps, 'onChange' | 'onFocus' | 'onBlur' | 'iconStart' | 'iconEnd'> {
-  /**
-   * Change handler (React event)
-   */
-  onChange?: (event: ChangeEvent<HTMLInputElement>, value: string) => void;
-
-  /**
-   * Focus handler (React event)
-   */
-  onFocus?: (event: FocusEvent<HTMLInputElement>) => void;
-
-  /**
-   * Blur handler (React event)
-   */
-  onBlur?: (event: FocusEvent<HTMLInputElement>) => void;
-
-  /**
-   * Start icon (React element)
-   */
-  iconStart?: React.ReactNode;
-
-  /**
-   * End icon (React element)
-   */
-  iconEnd?: React.ReactNode;
-}
-
-/**
- * Input Component for React
+ * Features:
+ * - WCAG AA compliant (label association, aria-invalid, aria-describedby)
+ * - All HTML5 input types
+ * - Start/end icon support (React nodes)
+ * - Validation states (default / error / success) via the shared `inputVariants` (cva)
+ * - Helper text and error messages (error overrides helper)
+ * - Disabled and readonly states
  *
  * @example
  * ```tsx
- * // Text input with label
  * <Input label="Username" placeholder="Enter username" />
- *
- * // Email input with validation
- * <Input
- *   type="email"
- *   label="Email"
- *   required
- *   errorMessage={errors.email}
- * />
- *
- * // Password input with icon
- * <Input
- *   type="password"
- *   label="Password"
- *   iconStart={<LockIcon />}
- * />
- *
- * // Input with helper text
- * <Input
- *   label="Bio"
- *   helperText="Tell us about yourself"
- *   maxLength={200}
- * />
+ * <Input type="email" label="Email" required errorMessage={errors.email} />
+ * <Input type="password" label="Password" iconStart={<LockIcon />} />
+ * <Input label="Bio" helperText="Tell us about yourself" maxLength={200} />
  * ```
  */
-export const Input = forwardRef<HTMLInputElement, InputProps>(
-  (props, ref) => {
-    const {
-      onChange,
-      onFocus,
-      onBlur,
-      iconStart,
-      iconEnd,
-      variant = 'default',
-      size = 'md',
-      type = 'text',
-      ...coreProps
-    } = props;
 
-    const containerRef = useRef<HTMLDivElement>(null);
-    const inputCoreRef = useRef<InputCore | null>(null);
-    const inputElementRef = useRef<HTMLInputElement | null>(null);
+import React, {
+  forwardRef,
+  useId,
+  type ChangeEvent,
+  type FocusEvent as ReactFocusEvent,
+} from 'react';
+import { cn } from '@hikmaui/core';
+import { inputVariants, type InputVariants } from '../../core/component-variants';
+import type { BaseComponentProps } from '../../core/base-component';
 
-    useEffect(() => {
-      // Convert React icons to HTML
-      const iconStartElement = iconStart ? convertReactIconToHTML(iconStart) : undefined;
-      const iconEndElement = iconEnd ? convertReactIconToHTML(iconEnd) : undefined;
+export interface InputProps extends BaseComponentProps, InputVariants {
+  /** Input type */
+  type?:
+    | 'text'
+    | 'email'
+    | 'password'
+    | 'search'
+    | 'tel'
+    | 'url'
+    | 'number'
+    | 'date'
+    | 'time'
+    | 'datetime-local';
 
-      // Create input core instance
-      inputCoreRef.current = new InputCore({
-        variant,
-        size,
-        type,
-        ...coreProps,
-        iconStart: iconStartElement,
-        iconEnd: iconEndElement,
-        onChange: onChange ? (e: Event, value: string) => {
-          onChange(e as any, value);
-        } : undefined,
-        onFocus: onFocus ? (e: any) => {
-          onFocus(e as any);
-        } : undefined,
-        onBlur: onBlur ? (e: any) => {
-          onBlur(e as any);
-        } : undefined,
-      });
+  /** Input name attribute */
+  name?: string;
 
-      // Create and mount element
-      const element = inputCoreRef.current.createElement();
+  /** Input value (controlled) */
+  value?: string | number;
 
-      if (containerRef.current) {
-        containerRef.current.innerHTML = '';
-        containerRef.current.appendChild(element);
+  /** Default value (uncontrolled) */
+  defaultValue?: string | number;
 
-        // Get the actual input element
-        inputElementRef.current = element.querySelector('input');
+  /** Placeholder text */
+  placeholder?: string;
 
-        // Set ref
-        if (inputElementRef.current) {
-          if (typeof ref === 'function') {
-            ref(inputElementRef.current);
-          } else if (ref) {
-            ref.current = inputElementRef.current;
-          }
-        }
-      }
+  /** Whether input is required */
+  required?: boolean;
 
-      // Cleanup
-      return () => {
-        inputCoreRef.current?.destroy();
-      };
-    }, [
-      onChange,
-      onFocus,
-      onBlur,
-      iconStart,
-      iconEnd,
-      variant,
-      size,
-      type,
-      coreProps.value,
-      coreProps.placeholder,
-      coreProps.disabled,
-      coreProps.readonly,
-      coreProps.required,
-      coreProps.label,
-      coreProps.helperText,
-      coreProps.errorMessage,
-      ref,
-    ]);
+  /** Whether input is readonly */
+  readonly?: boolean;
 
-    // Update error message dynamically
-    useEffect(() => {
-      if (inputCoreRef.current) {
-        if (coreProps.errorMessage) {
-          inputCoreRef.current.setError(coreProps.errorMessage);
-        } else {
-          inputCoreRef.current.clearError();
-        }
-      }
-    }, [coreProps.errorMessage]);
+  /** Min value (for number/date inputs) */
+  min?: string | number;
 
-    // Update disabled state dynamically
-    useEffect(() => {
-      if (inputCoreRef.current && coreProps.disabled !== undefined) {
-        inputCoreRef.current.setDisabled(coreProps.disabled);
-      }
-    }, [coreProps.disabled]);
+  /** Max value (for number/date inputs) */
+  max?: string | number;
 
-    return <div ref={containerRef} />;
-  }
-);
+  /** Step value (for number inputs) */
+  step?: string | number;
+
+  /** Max length */
+  maxLength?: number;
+
+  /** Pattern for validation */
+  pattern?: string;
+
+  /** Autocomplete attribute */
+  autocomplete?: string;
+
+  /** Change handler — receives the React event and the current value. */
+  onChange?: (event: ChangeEvent<HTMLInputElement>, value: string) => void;
+
+  /** Focus handler (React event) */
+  onFocus?: (event: ReactFocusEvent<HTMLInputElement>) => void;
+
+  /** Blur handler (React event) */
+  onBlur?: (event: ReactFocusEvent<HTMLInputElement>) => void;
+
+  /** Icon rendered inside the input (start position). */
+  iconStart?: React.ReactNode;
+
+  /** Icon rendered inside the input (end position). */
+  iconEnd?: React.ReactNode;
+
+  /** Helper text below the input. */
+  helperText?: string;
+
+  /** Error message (overrides helperText and forces the error variant). */
+  errorMessage?: string;
+
+  /** Label text. */
+  label?: string;
+}
+
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(props, ref) {
+  const {
+    type = 'text',
+    name,
+    value,
+    defaultValue,
+    placeholder,
+    required = false,
+    readonly = false,
+    min,
+    max,
+    step,
+    maxLength,
+    pattern,
+    autocomplete,
+    onChange,
+    onFocus,
+    onBlur,
+    iconStart,
+    iconEnd,
+    helperText,
+    errorMessage,
+    label,
+    variant = 'default',
+    size = 'md',
+    disabled = false,
+    className,
+    id,
+    ariaLabel,
+    ariaDescribedBy,
+    dataTestId,
+  } = props;
+
+  const generatedId = useId();
+  const inputId = id ?? `input-${generatedId}`;
+  const labelId = `${inputId}-label`;
+  const helperId = `${inputId}-helper`;
+
+  const hasError = Boolean(errorMessage);
+  const hasHelper = Boolean(helperText || errorMessage);
+
+  // Error message always forces the error variant.
+  const resolvedVariant = hasError ? 'error' : variant;
+
+  const inputClasses = cn(
+    inputVariants({ variant: resolvedVariant, size }),
+    iconStart && 'pl-10',
+    iconEnd && 'pr-10',
+    className
+  );
+
+  const describedBy = cn(ariaDescribedBy, hasHelper && helperId) || undefined;
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange?.(event, event.currentTarget.value);
+  };
+
+  return (
+    <div className="hikma-input-container w-full">
+      {label && (
+        <label
+          id={labelId}
+          htmlFor={inputId}
+          className="block text-sm font-medium text-gray-700 mb-1"
+        >
+          {label}
+          {required && (
+            <span className="text-red-500 ml-1" aria-label="required">
+              *
+            </span>
+          )}
+        </label>
+      )}
+
+      <div className="hikma-input-wrapper relative flex items-center">
+        {iconStart && (
+          <span
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            aria-hidden="true"
+          >
+            {iconStart}
+          </span>
+        )}
+
+        <input
+          ref={ref}
+          type={type}
+          id={inputId}
+          name={name ?? inputId}
+          className={inputClasses}
+          value={value}
+          defaultValue={defaultValue}
+          placeholder={placeholder}
+          required={required}
+          disabled={disabled}
+          readOnly={readonly}
+          min={min}
+          max={max}
+          step={step}
+          maxLength={maxLength}
+          pattern={pattern}
+          autoComplete={autocomplete}
+          aria-label={ariaLabel}
+          aria-labelledby={!ariaLabel && label ? labelId : undefined}
+          aria-describedby={describedBy}
+          aria-invalid={hasError || undefined}
+          aria-required={required || undefined}
+          data-testid={dataTestId}
+          onChange={handleChange}
+          onFocus={onFocus}
+          onBlur={onBlur}
+        />
+
+        {iconEnd && (
+          <span
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+            aria-hidden="true"
+          >
+            {iconEnd}
+          </span>
+        )}
+      </div>
+
+      {hasHelper && (
+        <p
+          id={helperId}
+          className={hasError ? 'mt-1 text-sm text-red-600' : 'mt-1 text-sm text-gray-500'}
+          role={hasError ? 'alert' : undefined}
+        >
+          {errorMessage || helperText}
+        </p>
+      )}
+    </div>
+  );
+});
 
 Input.displayName = 'Input';
 
-/**
- * Helper: Convert React icon to HTML element
- */
-function convertReactIconToHTML(icon: React.ReactNode): HTMLElement | string {
-  if (typeof icon === 'string') {
-    return icon;
-  }
-
-  // Create temporary container for React icon
-  const container = document.createElement('span');
-  container.className = 'h-5 w-5';
-
-  // For now, use placeholder - in production, use ReactDOMServer.renderToString()
-  if (React.isValidElement(icon)) {
-    container.innerHTML = `<svg class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-      <circle cx="10" cy="10" r="8"/>
-    </svg>`;
-  }
-
-  return container;
-}
-
-/**
- * Export types for TypeScript users
- */
 export default Input;

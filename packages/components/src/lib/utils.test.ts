@@ -34,8 +34,8 @@ describe('composeRefs', () => {
 });
 
 describe('debounce', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('invokes the function only once after the wait window', () => {
     const fn = vi.fn();
@@ -50,8 +50,8 @@ describe('debounce', () => {
 });
 
 describe('throttle', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
 
   it('runs immediately then suppresses calls within the limit', () => {
     const fn = vi.fn();
