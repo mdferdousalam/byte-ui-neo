@@ -1,75 +1,68 @@
 /**
- * Button Component - React Adapter
- * Wraps the framework-agnostic Button core for React
+ * Button Component - React
+ * Idiomatic React implementation rendering real JSX.
  *
- * Usage:
- * ```tsx
- * import { Button } from '@hikmaui/components';
- *
- * <Button variant="primary" onClick={() => console.log('clicked')}>
- *   Click me
- * </Button>
- * ```
- */
-
-import React, { useRef, useEffect, forwardRef, type MouseEvent as ReactMouseEvent } from 'react';
-import { Button as ButtonCore, type ButtonProps as ButtonCoreProps } from './Button.core';
-
-export interface ButtonProps extends Omit<ButtonCoreProps, 'onClick' | 'children' | 'iconStart' | 'iconEnd'> {
-  /**
-   * Button content (React children)
-   */
-  children?: React.ReactNode;
-
-  /**
-   * Click handler (React event)
-   */
-  onClick?: (event: ReactMouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
-
-  /**
-   * Start icon (React element)
-   */
-  iconStart?: React.ReactNode;
-
-  /**
-   * End icon (React element)
-   */
-  iconEnd?: React.ReactNode;
-
-  /**
-   * As prop for polymorphic component
-   */
-  as?: 'button' | 'a';
-}
-
-/**
- * Button Component for React
+ * Features:
+ * - WCAG AA compliant (accessible roles, aria-busy/aria-disabled)
+ * - Variants, sizes, full-width via the shared `buttonVariants` (cva)
+ * - Loading state with spinner
+ * - Start/end icons
+ * - Polymorphic: renders <button> or an <a> (when `href` / `as="a"`)
  *
  * @example
  * ```tsx
- * // Primary button
  * <Button variant="primary">Click me</Button>
- *
- * // With loading state
- * <Button loading>Loading...</Button>
- *
- * // With icons
+ * <Button loading>Loading…</Button>
  * <Button iconStart={<Icon />}>Click me</Button>
- *
- * // Link button
  * <Button href="https://hikmaui.com" target="_blank">Visit</Button>
  * ```
  */
+
+import React, { forwardRef, type MouseEvent as ReactMouseEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
+import { cn } from '@hikmaui/core';
+import { buttonVariants, type ButtonVariants } from '../../core/component-variants';
+import type { BaseComponentProps } from '../../core/base-component';
+
+export interface ButtonProps extends BaseComponentProps {
+  /** Visual variant. */
+  variant?: NonNullable<ButtonVariants['variant']>;
+  /** Size. */
+  size?: NonNullable<ButtonVariants['size']>;
+  /** Stretch to fill the container width. */
+  fullWidth?: boolean;
+  /** Button content. */
+  children?: React.ReactNode;
+  /** Click handler. */
+  onClick?: (event: ReactMouseEvent<HTMLButtonElement | HTMLAnchorElement>) => void;
+  /** Icon rendered before the content. */
+  iconStart?: React.ReactNode;
+  /** Icon rendered after the content. */
+  iconEnd?: React.ReactNode;
+  /** Native button type (ignored when rendering an anchor). */
+  type?: 'button' | 'submit' | 'reset';
+  /** Loading state — shows a spinner and disables interaction. */
+  loading?: boolean;
+  /** Render as a link with this href. */
+  href?: string;
+  /** Anchor target (only when rendering an anchor). */
+  target?: '_blank' | '_self' | '_parent' | '_top';
+  /** Force the rendered element. */
+  as?: 'button' | 'a';
+}
+
+const spinnerClasses =
+  'inline-block h-4 w-4 mr-2 animate-spin rounded-full border-2 border-current border-t-transparent';
+
 export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonProps>(
-  (props, ref) => {
+  function Button(props, ref) {
     const {
+      variant = 'primary',
+      size = 'md',
+      fullWidth = false,
       children,
       onClick,
       iconStart,
       iconEnd,
-      variant = 'primary',
-      size = 'md',
-      fullWidth = 'false',
       type = 'button',
       loading = false,
       disabled = false,
@@ -83,129 +76,83 @@ export const Button = forwardRef<HTMLButtonElement | HTMLAnchorElement, ButtonPr
       as,
     } = props;
 
-    const elementRef = useRef<HTMLButtonElement | HTMLAnchorElement>(null);
-    const buttonCoreRef = useRef<ButtonCore | null>(null);
+    const isDisabled = Boolean(disabled || loading);
+    const classes = cn(
+      buttonVariants({ variant, size, fullWidth: fullWidth ? 'true' : 'false' }),
+      className
+    );
 
-    useEffect(() => {
-      // Convert React children to HTML element or string
-      const childrenElement = typeof children === 'string'
-        ? children
-        : convertReactNodeToHTML(children);
-
-      // Convert React icons to HTML
-      const iconStartElement = iconStart ? convertReactNodeToHTML(iconStart) : undefined;
-      const iconEndElement = iconEnd ? convertReactNodeToHTML(iconEnd) : undefined;
-
-      // Create button core instance
-      buttonCoreRef.current = new ButtonCore({
-        variant,
-        size,
-        fullWidth,
-        type,
-        loading,
-        disabled,
-        href,
-        target,
-        className,
-        id,
-        ariaLabel,
-        ariaDescribedBy,
-        dataTestId,
-        children: childrenElement,
-        iconStart: iconStartElement,
-        iconEnd: iconEndElement,
-        onClick: onClick ? (e: MouseEvent) => {
-          // Convert native event to React synthetic event
-          onClick(e as any);
-        } : undefined,
-      });
-
-      // Create and mount element
-      const element = buttonCoreRef.current.createElement();
-
-      if (elementRef.current?.parentNode) {
-        elementRef.current.parentNode.replaceChild(element, elementRef.current);
+    const handleClick = (event: ReactMouseEvent<HTMLButtonElement | HTMLAnchorElement>) => {
+      if (isDisabled) {
+        event.preventDefault();
+        return;
       }
+      onClick?.(event);
+    };
 
-      // Set ref
-      (elementRef as any).current = element;
-      if (typeof ref === 'function') {
-        ref(element);
-      } else if (ref) {
-        ref.current = element;
-      }
+    const content = (
+      <>
+        {loading && <span aria-hidden="true" className={spinnerClasses} />}
+        {!loading && iconStart && (
+          <span className="inline-flex items-center mr-2">{iconStart}</span>
+        )}
+        {children}
+        {!loading && iconEnd && (
+          <span className="inline-flex items-center ml-2">{iconEnd}</span>
+        )}
+      </>
+    );
 
-      // Cleanup
-      return () => {
-        buttonCoreRef.current?.destroy();
-      };
-    }, [
-      children,
-      onClick,
-      iconStart,
-      iconEnd,
-      variant,
-      size,
-      fullWidth,
-      type,
-      loading,
-      disabled,
-      href,
-      target,
-      className,
-      id,
-      ariaLabel,
-      ariaDescribedBy,
-      dataTestId,
-      ref,
-    ]);
+    const renderAsAnchor = as === 'a' || (Boolean(href) && as !== 'button');
 
-    // Update loading state
-    useEffect(() => {
-      if (buttonCoreRef.current) {
-        buttonCoreRef.current.setLoading(loading);
-      }
-    }, [loading]);
+    if (renderAsAnchor) {
+      return (
+        <a
+          ref={ref as React.Ref<HTMLAnchorElement>}
+          href={isDisabled ? undefined : href}
+          target={target}
+          rel={target === '_blank' ? 'noopener noreferrer' : undefined}
+          role="button"
+          id={id}
+          className={classes}
+          aria-label={ariaLabel}
+          aria-describedby={ariaDescribedBy}
+          aria-disabled={isDisabled || undefined}
+          aria-busy={loading || undefined}
+          data-testid={dataTestId}
+          style={isDisabled ? { pointerEvents: 'none' } : undefined}
+          onClick={handleClick}
+          onKeyDown={(event: ReactKeyboardEvent<HTMLAnchorElement>) => {
+            if (event.key === ' ' || event.key === 'Spacebar') {
+              event.preventDefault();
+              event.currentTarget.click();
+            }
+          }}
+        >
+          {content}
+        </a>
+      );
+    }
 
-    // Update disabled state
-    useEffect(() => {
-      if (buttonCoreRef.current) {
-        buttonCoreRef.current.setDisabled(disabled);
-      }
-    }, [disabled]);
-
-    // Return placeholder element (will be replaced by buttonCore.createElement())
-    const Element = as || (href ? 'a' : 'button');
-    return <Element ref={elementRef as any} />;
+    return (
+      <button
+        ref={ref as React.Ref<HTMLButtonElement>}
+        type={type}
+        id={id}
+        className={classes}
+        disabled={isDisabled}
+        aria-label={ariaLabel}
+        aria-describedby={ariaDescribedBy}
+        aria-busy={loading || undefined}
+        data-testid={dataTestId}
+        onClick={handleClick}
+      >
+        {content}
+      </button>
+    );
   }
 );
 
 Button.displayName = 'Button';
 
-/**
- * Helper: Convert React node to HTML element or string
- */
-function convertReactNodeToHTML(node: React.ReactNode): HTMLElement | string {
-  if (typeof node === 'string' || typeof node === 'number') {
-    return String(node);
-  }
-
-  // Create temporary container to render React node
-  const container = document.createElement('div');
-
-  // For React elements, render to HTML string
-  if (React.isValidElement(node)) {
-    // This is a simplified conversion - in production, use ReactDOMServer.renderToString()
-    // For now, we'll create a placeholder
-    const element = document.createElement('span');
-    element.textContent = '[React Element]';
-    return element;
-  }
-
-  return '';
-}
-
-/**
- * Export types for TypeScript users
- */
 export default Button;
