@@ -1,214 +1,114 @@
 # 🌟 HikmaUI
 
 <div align="center">
-  <img src="https://img.shields.io/badge/version-0.8.0-blue.svg" alt="Version">
-  <img src="https://img.shields.io/badge/cli-0.4.0-green.svg" alt="CLI Version">
+  <img src="https://img.shields.io/badge/components-0.9.0-blue.svg" alt="components version">
+  <img src="https://img.shields.io/badge/core-0.3.1-blue.svg" alt="core version">
+  <img src="https://img.shields.io/badge/cli-0.4.1-green.svg" alt="cli version">
   <img src="https://img.shields.io/badge/license-MIT-green.svg" alt="License">
-  <img src="https://img.shields.io/badge/components-20%2F20-brightgreen.svg" alt="Components">
-  <img src="https://img.shields.io/badge/WCAG-AA-orange.svg" alt="Accessibility">
+  <img src="https://img.shields.io/badge/WCAG-2.1%20AA-orange.svg" alt="Accessibility">
 </div>
 
 <div align="center">
-  <h3>Modern, Zero-Dependency UI Component Library</h3>
-  <p>The only framework that gives you utility-first flexibility AND premium components, without the complexity</p>
+  <h3>Modern, zero-runtime-dependency UI toolkit for React</h3>
+  <p>Utility-first CSS + a copy-paste-friendly component library, with a zero-dependency core.</p>
 </div>
 
 ---
 
-## ✨ Key Features
+## What's in this repo
 
-- 🎨 **20 Production-Ready Components** - Complete library from buttons to complex navigation (100% done!)
-- 🚀 **Zero External Dependencies** - Only requires React (18+), everything else built in
-- 📦 **CLI with Smart Features** - Interactive selection, auto-install, version tracking, diff preview
-- ♿ **WCAG 2.1 AA Compliant** - Full accessibility with screen reader support
-- 🎯 **Framework-Agnostic Core** - TypeScript core + React adapters (Vue/Svelte coming soon)
-- 🌙 **Dark Mode Built-in** - System preference detection with smooth transitions
-- ⚡ **Tiny Bundle Size** - Core utilities only 12KB, components are tree-shakeable
-- 🔧 **Highly Customizable** - CVA-based variants, extend or override anything
-- 📱 **Mobile-First Responsive** - Works beautifully on all screen sizes
-- 🎨 **Beautiful by Default** - Modern design with carefully crafted components
+HikmaUI is a **pnpm + Turborepo monorepo** with two systems:
+
+| System | Location | npm | Purpose |
+|---|---|---|---|
+| **Modern (@hikmaui/\*)** | `packages/` | `@hikmaui/core`, `@hikmaui/components`, `@hikmaui/cli`, `@hikmaui/postcss`, `@hikmaui/vite` | TypeScript core (JIT utilities + `cx`/`cn`/`cva`) and 20 idiomatic React components |
+| **Legacy (byte-ui-neo)** | `src/` | `byte-ui-neo` | The original Sass + vanilla-JS framework (maintenance only) |
+
+New work targets the modern `@hikmaui/*` packages.
 
 ---
 
-## 🚀 Quick Start
+## Features
 
-### Installation
-
-```bash
-# Install CLI globally
-npm install -g @hikmaui/cli
-
-# Initialize HikmaUI in your project
-hikma init
-
-# Add components (interactive mode)
-hikma add
-
-# Or add specific components
-hikma add button input card
-```
-
-### Manual Installation
-
-```bash
-# Install packages
-npm install @hikmaui/core @hikmaui/components
-
-# Add components to your project
-import { Button, Input, Card } from '@hikmaui/components';
-```
+- 🧩 **20 React components** — Button, Input, Card, Badge, Checkbox, Radio, Switch, Select, Modal, Alert, Toast, Avatar, Tooltip, DropdownMenu, Tabs, Accordion, Breadcrumb, Pagination, Progress, Skeleton.
+- 🚀 **Zero runtime dependencies** — components depend only on `react` and `react-dom` (peers). Styling and variants use the in-house `cva`/`cx`/`cn` in `@hikmaui/core` — no `class-variance-authority`, `clsx`, or `tailwind-merge`.
+- ♿ **WCAG 2.1 AA-minded** — built-in focus trapping, keyboard navigation, and ARIA wiring via internal hooks.
+- 🎛️ **CLI** — `@hikmaui/cli` scaffolds config and copies components into your project (shadcn-style).
+- 🌙 **Dark mode & theming** — configurable design tokens via `hikma.config.js`.
+- 🔒 **Fully typed** — every package ships `.d.ts` declarations.
 
 ---
 
-## 📦 Component Library (20/20 Complete!) 🎉
+## Installation
 
-### Foundation (8 components)
-- ✅ **Button** - 5 variants, 5 sizes, all states
-- ✅ **Input** - Text, email, password, number with validation
-- ✅ **Card** - Content containers with headers, footers
-- ✅ **Badge** - Labels and status indicators
-- ✅ **Checkbox** - Form checkboxes with indeterminate state
-- ✅ **Radio** - Radio button groups
-- ✅ **Switch** - Toggle switches
-- ✅ **Select** - Dropdown selections
-
-### Overlay (2 components)
-- ✅ **Modal** - Dialogs with portal rendering
-- ✅ **Tooltip** - Contextual help with smart positioning
-
-### Feedback (4 components)
-- ✅ **Alert** - Informational messages with actions
-- ✅ **Toast** - Notifications with auto-dismiss
-- ✅ **Progress** - Linear and circular progress indicators
-- ✅ **Skeleton** - Loading placeholders with animations
-
-### Navigation (6 components)
-- ✅ **Tabs** - Tabbed interfaces with animated indicator
-- ✅ **Accordion** - Collapsible content panels
-- ✅ **Breadcrumb** - Navigation trails with truncation
-- ✅ **Pagination** - Page navigation with smart ellipsis
-- ✅ **DropdownMenu** - Context menus with keyboard navigation
-
-### Data Display (1 component)
-- ✅ **Avatar** - User profile images with fallbacks
-
----
-
-## 🛠️ CLI Commands
-
-### `hikma init`
-Initialize HikmaUI in your project
 ```bash
-hikma init              # Interactive setup
-hikma init --yes        # Use defaults
+# Components + core (peers: react, react-dom)
+npm install @hikmaui/components react react-dom
 ```
 
-### `hikma add [components...]`
-Add components with smart dependency management
-```bash
-hikma add               # Interactive mode (checkbox UI)
-hikma add button card   # Add specific components
-hikma add --all         # Add all 20 components
+```tsx
+import { Button, Input, Modal } from '@hikmaui/components';
 ```
 
-**Features:**
-- 📦 Auto-installs dependencies
-- 🔄 Detects package manager (pnpm/npm/yarn/bun)
-- 📊 Progress indicators `[3/20]`
-- ✨ Interactive checkbox selection
-- 💡 Typo suggestions
+Or use the CLI to scaffold config and copy components into your project:
 
-### `hikma list`
-Browse available components
 ```bash
-hikma list                      # All components
-hikma list --search input       # Search by name
-hikma list --category foundation # Filter by category
-hikma list --tag forms          # Filter by tag
-```
-
-### `hikma diff <component>`
-Show version differences
-```bash
-hikma diff button
-```
-
-### `hikma remove <component>`
-Remove components from project
-```bash
-hikma remove button
-hikma remove button --force
-```
-
-### `hikma doctor`
-Validate project setup (8 health checks)
-```bash
-hikma doctor
+npx @hikmaui/cli init
+npx @hikmaui/cli add button input card
 ```
 
 ---
 
-## 💻 Usage Examples
+## Usage
 
-### Basic Button
+### Button
 
 ```tsx
 import { Button } from '@hikmaui/components';
 
-function App() {
-  return (
-    <Button variant="primary" size="md">
-      Click me
-    </Button>
-  );
-}
+<Button variant="primary" size="md" onClick={() => console.log('clicked')}>
+  Click me
+</Button>
+
+// variant: primary | secondary | outline | ghost | link | destructive
+// size:    sm | md | lg | icon
+// plus: fullWidth, loading, iconStart, iconEnd, href (renders an <a>)
 ```
 
-### Form with Validation
+### Input
 
 ```tsx
-import { Input, Button } from '@hikmaui/components';
+import { Input } from '@hikmaui/components';
 import { useState } from 'react';
 
-function LoginForm() {
+function EmailField() {
   const [email, setEmail] = useState('');
-
   return (
-    <form>
-      <Input
-        type="email"
-        placeholder="Enter your email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        required
-      />
-      <Button type="submit" variant="primary">
-        Sign In
-      </Button>
-    </form>
+    <Input
+      type="email"
+      label="Email"
+      placeholder="you@example.com"
+      value={email}
+      onChange={(event, value) => setEmail(value)} // (event, value)
+      required
+    />
   );
 }
 ```
 
-### Modal Dialog
+### Modal
 
 ```tsx
 import { Modal, Button } from '@hikmaui/components';
 import { useState } from 'react';
 
-function ModalExample() {
+function Example() {
   const [open, setOpen] = useState(false);
-
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open Modal</Button>
-
-      <Modal
-        open={open}
-        onClose={() => setOpen(false)}
-        title="Confirm Action"
-      >
-        <p>Are you sure you want to proceed?</p>
+      <Button onClick={() => setOpen(true)}>Open</Button>
+      <Modal open={open} onClose={() => setOpen(false)} title="Confirm">
+        <p>Are you sure?</p>
         <Button onClick={() => setOpen(false)}>Confirm</Button>
       </Modal>
     </>
@@ -216,164 +116,78 @@ function ModalExample() {
 }
 ```
 
----
-
-## 🎨 Customization
-
-### Using CVA Variants
+### Toast (imperative API)
 
 ```tsx
-import { Button } from '@hikmaui/components';
+import { toast } from '@hikmaui/components';
 
-// All variants available
-<Button variant="primary">Primary</Button>
-<Button variant="secondary">Secondary</Button>
-<Button variant="outline">Outline</Button>
-<Button variant="ghost">Ghost</Button>
-<Button variant="danger">Danger</Button>
-
-// All sizes
-<Button size="xs">Extra Small</Button>
-<Button size="sm">Small</Button>
-<Button size="md">Medium</Button>
-<Button size="lg">Large</Button>
-<Button size="xl">Extra Large</Button>
-```
-
-### Theme Customization
-
-```js
-// hikmaui.config.js
-export default {
-  theme: {
-    extend: {
-      colors: {
-        primary: {
-          50: '#eff6ff',
-          500: '#3b82f6',
-          900: '#1e3a8a',
-        },
-      },
-    },
-  },
-};
+toast.success('Saved!');
+toast.error('Something went wrong');
 ```
 
 ---
 
-## 📊 Package Structure
+## CLI
+
+```bash
+npx @hikmaui/cli init [--yes]        # scaffold hikma.config.js + setup
+npx @hikmaui/cli add [components...]  # copy components into your project
+npx @hikmaui/cli list                 # browse available components
+npx @hikmaui/cli diff <component>     # show template differences
+npx @hikmaui/cli remove <component>   # remove a component
+npx @hikmaui/cli doctor               # validate project setup
+```
+
+---
+
+## Development
+
+```bash
+pnpm install      # install workspace deps (pnpm 8.15.3, Node >= 18)
+pnpm build        # turbo build across all packages
+pnpm test         # vitest across packages
+pnpm lint         # turbo lint
+```
+
+Per-package type-check: `pnpm --filter @hikmaui/components type-check`.
+
+CI (`.github/workflows/ci.yml`) runs install → build → lint → type-check → test on every push to `main` and every PR.
+
+### Publishing
+
+Always publish with **`pnpm publish`** from the package directory — never `npm publish`. pnpm rewrites the internal `workspace:*` dependencies to real versions at pack time; `npm publish` ships them literally and produces an uninstallable package.
+
+---
+
+## Project layout
 
 ```
 hikmaui/
 ├── packages/
-│   ├── core/               # Zero-dependency utilities (12KB)
-│   │   ├── cx()           # Class merging
-│   │   ├── cn()           # TailwindCSS merge
-│   │   ├── cva()          # Class Variance Authority
-│   │   └── merge()        # Deep merge
-│   │
-│   ├── components/         # React components (20 total)
-│   │   ├── Button/
-│   │   ├── Input/
-│   │   ├── Card/
-│   │   └── ... (17 more)
-│   │
-│   └── cli/                # Production-ready CLI
-│       ├── init           # Project initialization
-│       ├── add            # Component installation
-│       ├── list           # Browse components
-│       ├── diff           # Version comparison
-│       ├── remove         # Component removal
-│       └── doctor         # Health validation
+│   ├── core/        # @hikmaui/core — JIT utilities, cx/cn/cva (zero deps)
+│   ├── components/  # @hikmaui/components — 20 React components
+│   ├── cli/         # @hikmaui/cli — component installer
+│   ├── postcss/     # @hikmaui/postcss — PostCSS plugin
+│   ├── vite/        # @hikmaui/vite — Vite plugin
+│   └── docs-site/   # Next.js documentation site
+├── src/             # legacy byte-ui-neo (Sass + vanilla JS)
+└── docs/archive/    # historical planning documents (stale)
 ```
 
 ---
 
-## 🔥 Why HikmaUI?
+## Status
 
-### vs Tailwind CSS
-- ✅ **Components Included** - 20 production-ready components out of the box
-- ✅ **Zero Config** - Works immediately without setup
-- ✅ **Smaller Bundle** - Only 12KB core vs Tailwind's larger footprint
-- ⚡ **Same Utilities** - All the utility classes you love
+The `@hikmaui/*` packages are TypeScript, fully typed, and covered by tests
+(`pnpm test`). The React components render idiomatic JSX and are being
+(re)published with corrected packaging. See
+[`OPUS_CODING_BRIEF.md`](./OPUS_CODING_BRIEF.md) for the current engineering plan
+and [`CONFIG_GUIDE.md`](./CONFIG_GUIDE.md) for configuration.
 
-### vs shadcn/ui
-- ✅ **Better CLI** - Version tracking, auto-install, diff preview, typo suggestions
-- ✅ **More Components** - 20 components vs 15
-- ✅ **Zero Dependencies** - No external deps for components
-- ⚡ **Same Philosophy** - Copy-paste, full ownership
+## Contributing
 
-### vs Material UI / Chakra UI
-- ✅ **Lighter** - 10x smaller bundle size
-- ✅ **No Runtime CSS** - Pure CSS, no CSS-in-JS overhead
-- ✅ **Full Control** - Components live in your codebase
-- ⚡ **Modern Stack** - Built for React 18+
+See [CONTRIBUTING.md](./CONTRIBUTING.md).
 
----
+## License
 
-## 📈 Project Status
-
-### Component Library
-- **Status**: ✅ **100% Complete** (20/20 components)
-- **Version**: v0.8.0
-- **Quality**: Production-ready, WCAG AA compliant
-- **Bundle**: ~40KB (ESM), tree-shakeable
-
-### CLI Tool
-- **Status**: ✅ **Production Ready**
-- **Version**: v0.4.0
-- **Features**: 7 commands, interactive mode, version tracking
-- **Quality**: Competitive with shadcn/ui CLI
-
-### Next Steps
-- 📚 Interactive documentation site
-- 🎨 More theme presets
-- 🌍 Vue and Svelte adapters
-- 📦 Component marketplace
-
----
-
-## 🤝 Contributing
-
-We welcome contributions! See [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
-
-### Development Setup
-
-```bash
-# Clone repository
-git clone https://github.com/hikmaui/hikmaui.git
-cd hikmaui
-
-# Install dependencies
-pnpm install
-
-# Build all packages
-pnpm build
-
-# Run tests
-pnpm test
-```
-
----
-
-## 📄 License
-
-MIT © HikmaUI Team
-
----
-
-## 🔗 Links
-
-- **Documentation**: Coming soon!
-- **GitHub**: https://github.com/hikmaui/hikmaui
-- **npm Packages**:
-  - [@hikmaui/core](https://www.npmjs.com/package/@hikmaui/core)
-  - [@hikmaui/components](https://www.npmjs.com/package/@hikmaui/components)
-  - [@hikmaui/cli](https://www.npmjs.com/package/@hikmaui/cli)
-
----
-
-<div align="center">
-  <p><strong>Made with ❤️ by the HikmaUI team</strong></p>
-  <p>Star us on GitHub if you find this project useful!</p>
-</div>
+MIT
